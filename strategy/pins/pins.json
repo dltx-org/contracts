@@ -1,0 +1,209 @@
+{
+  "ADMIN": "0x1e4293d88a54c3c36338e0d0f688F89f330EDd9D",
+  "PROXY_INIT_CODE_HASH": "0x02b641758b9b0f4ecb8766e07a639ed1258c9e0f369f11a36182e4b52ac5d726",
+  "PROFILES": [
+    "0x0d0ff748c5f3e49a0f11a5a1b1acd0a294b41737cfce96ad46cfe642968c94b3",
+    "0x1bed11e77a1927b2bcffc22ce1cd4e22f4f3deb26cb6e237a90128ba5a768538",
+    "0x6251a7537ace5ff749035bbb821b792a18bafb9d0965f61272da71ca0d51b7cf",
+    "0xab8452e00e643d248167e545c15f7315c2883898463024bedd6c773244901dd8",
+    "0xac59d16c584dc14afa51130482145809615a0ad9b369ea9269f35b87938ff462",
+    "0xcade63847332d586e073727ff1adfb6373e3a9a5be75d1baaf1eba926e6c9600"
+  ],
+  "KERNEL": "0xDBE66c2fae4F6A47082dfD6DF93cd4a17B793E42",
+  "REGISTRY": "0x92e1189b02019427Fd2b697b736b8C76FB3E4fe5",
+  "BUILDER": "0x9a370246c6384a6ca27AEe4c9cf1459d874c9096",
+  "ETHEREUM": {
+    "Kernel": {
+      "address": "0xDBE66c2fae4F6A47082dfD6DF93cd4a17B793E42",
+      "codeHash": "0x3599f0a8028dba7df2b10951c14cab3918a74889b7b7dd7398b2f069b83766a5"
+    },
+    "Registry": {
+      "address": "0x92e1189b02019427Fd2b697b736b8C76FB3E4fe5",
+      "codeHash": "0x870d0faa693f18843f3e740043b8a0e8f24d238fee14e08a5c4579d2b073328e"
+    },
+    "Builder": {
+      "address": "0x9a370246c6384a6ca27AEe4c9cf1459d874c9096",
+      "codeHash": "0xa9586f2d861355fb133539a8c2f1c9c42407ac243215acb2fffd6d00665ea89f"
+    },
+    "LegOwner": {
+      "address": "0x08c641Fa636d2598e39d90A4e763598BB4853FdA",
+      "codeHash": "0xec3a52e8e0de420cbd94afa8bddb9f7242cfe05006f206cb3a8dd8c107a0c076"
+    },
+    "HubFee": {
+      "address": "0x6F212e934BeA2fabcf9b9BE8FAc118B649DAE7f0",
+      "codeHash": "0x900b63cb1265732b2edb11c1225fceeade3fd51d7ce4cffa7cf05b2bc52d75ca"
+    },
+    "HubUnwind": {
+      "address": "0x94c61eF6c722403B809615eB0bB663691ca46b29",
+      "codeHash": "0x931b38ca5beb719c789a9e57559cf346012b529787c87551447925286cdff799"
+    },
+    "HubOwner": {
+      "address": "0xcDf6C45124dee2D19e598b98ADc9836159BA84EF",
+      "codeHash": "0x5231017ee50181ee1303f597a149fb554fd148f53dd4fc502af295ddd3da0622"
+    },
+    "HubValue": {
+      "address": "0x877CEaBDA078915A8Ab27845f4182A87f82251a1",
+      "codeHash": "0x6af0d2fcd25903fe7c44482ba03565417f95781bdc949f6d761473964c9e9c03"
+    },
+    "Hub": {
+      "address": "0x8E287AFcB2c8604f79Cd3C4de44edAA77a4ec22E",
+      "codeHash": "0x4529b1758f0144def7b8255c9baf939478b8fca89244a0a6131310b554d7855a"
+    },
+    "AaveV3LegMarketEthereum": {
+      "address": "0xEcB8b48E115C75a57CFDa875C2bf54e13D9B2ED1",
+      "codeHash": "0x7a0686e874f72f8ce699edf1ef2496759773373a2624ee42addd51e458adf9c6"
+    },
+    "AaveV3LegUnwindDebtEthereum": {
+      "address": "0x69c0be72Ad0FF1A37879ADF304Ff14c499047491",
+      "codeHash": "0x9d024a9747b2e1b35676bd41646b60102e05c450c2be0bb4f06377d771f581b1"
+    },
+    "AaveV3LegUnwindResidueEthereum": {
+      "address": "0x5CBaBf8b31CB6971007Dc70ED5BD89872590941b",
+      "codeHash": "0x455c92febbe7e616659d5a8089344c14c5a1d83f72891a67faaed26af5499dc6"
+    },
+    "AaveV3LegReadingsEthereum": {
+      "address": "0xFE9ACf0EeE1E8E8E6aD2596A4BBe5c84c05F32e0",
+      "codeHash": "0x892401ff30d817ea30b4c9e16b796aa61d550fd30f2b5ac676ff4f0c81d81f76"
+    },
+    "AaveV3LegRewardsEthereum": {
+      "address": "0x86dD386E3d49FC2D446b9dFd6d9E20dE09075e7E",
+      "codeHash": "0xd7ae9c73f80dac90a8b27f5c703aebcf5d5156ed5d77facd4baa8a0b56344ead"
+    },
+    "AaveV3LegLeverEthereum": {
+      "address": "0x30A99602B38A953E2CdD17C42f81e2ADa0C8514e",
+      "codeHash": "0x66ee49532a81f2aafbfd971f3fa73c30d083b4c298415ebb04096943f029a104"
+    },
+    "AaveV3LegEthereum": {
+      "address": "0xa40dD457422Fc22be05d1a9D1DD73Af616a2C016",
+      "codeHash": "0x751ed4e43d553493b8fad77d2914e5877216ee7a1138bb894066bfffedb0a190"
+    },
+    "AaveV3LegMarketSpark": {
+      "address": "0xE64d7519F58A505244c67Ac218e0dB683a30539A",
+      "codeHash": "0x37b37f53fc018b3b574cfb5593b9c245b8c4865db5e6c520fae799bda026a960"
+    },
+    "AaveV3LegUnwindDebtSpark": {
+      "address": "0x1179A38B8f4f7B51b79407dC35B890F476f6a2C2",
+      "codeHash": "0x656a841d5cc22772e882bba969854b76d44c255e7fd6dc0894eae6d9c93774de"
+    },
+    "AaveV3LegUnwindResidueSpark": {
+      "address": "0xca4A0d9F947845976C12F09898bEcF85170f2695",
+      "codeHash": "0x6fdea007b26ba605ac9af6c1cf92b0b12ee7a7c5f8ced71ae6b890759c843c0b"
+    },
+    "AaveV3LegReadingsSpark": {
+      "address": "0x019d6F070F60731a050E1659bbeb2Af7a4DA20F1",
+      "codeHash": "0x2fa129c0131b576dc9094d6d6265f2dfdb158202c9ea9638c491d5ef814fefa9"
+    },
+    "AaveV3LegRewardsSpark": {
+      "address": "0x117E9C9fe746b8Bcc00579BBD359f4484ff63b3a",
+      "codeHash": "0xb0966fc28019ac84a814b25241029066f455811dc1beca23976633c5687124a1"
+    },
+    "AaveV3LegLeverSpark": {
+      "address": "0xd3265984542249863198705a36066ADde5f10E75",
+      "codeHash": "0x3fb73c9175ccd6f3f54975cfb10ebcc8a56df286ffdd634a8ea396269ccd8628"
+    },
+    "AaveV3LegSpark": {
+      "address": "0x20dB51678Bc5e44977Bf9e3403c1Fe2797276765",
+      "codeHash": "0x3c05a37147533f400b75e7ab466165b6dd69e3a9ba0063eb7786404b6ad7c442"
+    }
+  },
+  "ARBITRUM": {
+    "Kernel": {
+      "address": "0xDBE66c2fae4F6A47082dfD6DF93cd4a17B793E42",
+      "codeHash": "0x3599f0a8028dba7df2b10951c14cab3918a74889b7b7dd7398b2f069b83766a5"
+    },
+    "Registry": {
+      "address": "0x92e1189b02019427Fd2b697b736b8C76FB3E4fe5",
+      "codeHash": "0x870d0faa693f18843f3e740043b8a0e8f24d238fee14e08a5c4579d2b073328e"
+    },
+    "Builder": {
+      "address": "0x9a370246c6384a6ca27AEe4c9cf1459d874c9096",
+      "codeHash": "0xa9586f2d861355fb133539a8c2f1c9c42407ac243215acb2fffd6d00665ea89f"
+    },
+    "LegOwner": {
+      "address": "0x08c641Fa636d2598e39d90A4e763598BB4853FdA",
+      "codeHash": "0xec3a52e8e0de420cbd94afa8bddb9f7242cfe05006f206cb3a8dd8c107a0c076"
+    },
+    "HubFee": {
+      "address": "0x00299c480C506445A5D02df770965e7DEb9d620D",
+      "codeHash": "0x1a4d122806a226cf9c7abd4aa5552b60e94455f9c656858e36a6924faf2d56a2"
+    },
+    "HubUnwind": {
+      "address": "0xAa8d08ac4e95030b10B7DB7211E1c8d20992094F",
+      "codeHash": "0xa61816ece1cac6428f8639af9f7ab138aef8f969d75566d6b4c7fb395936d145"
+    },
+    "HubOwner": {
+      "address": "0xB0A5E8e4d7D8649eb74679F501bB128004a513af",
+      "codeHash": "0xb141b4c0d68815094bf138bcc6c8d09cec949f31c0bfd6c35d4ee1fe92da772b"
+    },
+    "HubValue": {
+      "address": "0xF68fe300b27C5158017eDAd01b8a9C6cbb3c723A",
+      "codeHash": "0x1ff949ce8b0f19ab60b736de85660b222e4d7d96b975a9f2dbc70537f7e6c88d"
+    },
+    "Hub": {
+      "address": "0x67D5A2717175e9e51bc1C9d77A85154EA5276acF",
+      "codeHash": "0xf8e48e17be48ee00f375cc8bd9080f9cd8b6c651b2bfd060270c4985a78e6d1a"
+    },
+    "AaveV3LegMarket": {
+      "address": "0xC91ba71CF5C8e12d9F924b1F52d91Fec336cD6D4",
+      "codeHash": "0x6008fecc3f01379850694214583957d93ed80bf9e2266bea7c4d6bda619c8290"
+    },
+    "AaveV3LegUnwindDebt": {
+      "address": "0xC1fEc62b7F992E90C6f2706F5fCDE22e8469fDD9",
+      "codeHash": "0x69f8e07086d4dcccc69206e5ce522b98a39f9647883110b72744a27bef7f2b20"
+    },
+    "AaveV3LegUnwindResidue": {
+      "address": "0x33c281d3957D68d5D982310cC3E9F3982dB1e3bD",
+      "codeHash": "0x428b670eed039b12e7721da9faa1dadf9740b6dc258d5bd74e89a533da67a94f"
+    },
+    "AaveV3LegReadings": {
+      "address": "0x53bBFf31B02fC52de9f78b28ac45f7bDE85981f1",
+      "codeHash": "0xc7519ced2e540310f30a0988fed5ab91d746448a621643e0c2b639faf852a4fd"
+    },
+    "AaveV3LegRewards": {
+      "address": "0xF72410d527Be821360D26F8e5820E1987738505E",
+      "codeHash": "0xdab05edec7a43ef3dd65150380c74c6d79aadfd01ef37f8b1ffb73af15ffd1d5"
+    },
+    "AaveV3LegLever": {
+      "address": "0x207c64BCF96BD065C1485aED930a76F9635B8924",
+      "codeHash": "0x00d2677349760d57deddc01b2437e8a245d06198e8403f3a37ffe40f5118937d"
+    },
+    "AaveV3Leg": {
+      "address": "0xBdeaf69C5faFD866A5885Aa9f64AD3E237dD67B2",
+      "codeHash": "0xf2ffb65fb4e2b7a0b2b4a6f8b42061aa1f069e59d1fd64ee868054d1b45a8a26"
+    }
+  },
+  "HYPEREVM": {
+    "Kernel": {
+      "address": "0xDBE66c2fae4F6A47082dfD6DF93cd4a17B793E42",
+      "codeHash": "0x3599f0a8028dba7df2b10951c14cab3918a74889b7b7dd7398b2f069b83766a5"
+    },
+    "Registry": {
+      "address": "0x92e1189b02019427Fd2b697b736b8C76FB3E4fe5",
+      "codeHash": "0x870d0faa693f18843f3e740043b8a0e8f24d238fee14e08a5c4579d2b073328e"
+    },
+    "Builder": {
+      "address": "0x9a370246c6384a6ca27AEe4c9cf1459d874c9096",
+      "codeHash": "0xa9586f2d861355fb133539a8c2f1c9c42407ac243215acb2fffd6d00665ea89f"
+    },
+    "LegOwner": {
+      "address": "0x08c641Fa636d2598e39d90A4e763598BB4853FdA",
+      "codeHash": "0xec3a52e8e0de420cbd94afa8bddb9f7242cfe05006f206cb3a8dd8c107a0c076"
+    },
+    "HyperliquidLegRoute": {
+      "address": "0xdfA384fb20a489E1c9196E97796DEeFF52159Edd",
+      "codeHash": "0x99a22de12fda8f074e329dfb9bc09e9d625cc68312a7f6964bad6a4b0c8bac41"
+    },
+    "HyperliquidLegUnwind": {
+      "address": "0x721e391d782785d61809e8A178aFf8e9957613fc",
+      "codeHash": "0xdda01099ad319bee7d06e3e8297efc6143def6f3d0f25e691858b161a0ce0029"
+    },
+    "HyperliquidLegMargin": {
+      "address": "0x527C14c43595C95a548D6F77aF57C153B1E9d60B",
+      "codeHash": "0x97c5d7ca8a7e47f9fa96ad3390ba1062363257f3dfc5d50243803d04fadd6830"
+    },
+    "HyperliquidLeg": {
+      "address": "0x031d7Ad55072dbaCF274E6A96DbA3C6ee838c76B",
+      "codeHash": "0xa1917345733840c2c2c2705f3fa448bdc27f667a2073bbc0b7ab1e8e6390465a"
+    }
+  }
+}

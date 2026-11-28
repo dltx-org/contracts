@@ -1,0 +1,74 @@
+{
+  "$comment": "The BTC (WBTC) launch profile for a long on Arbitrum's AAVE V3 and a short on Hyperliquid, one `Profile` (src/Types.sol). Not listed at deployment: the registry's admin lists it as a PROFILE entry (category 3, the zero line, data abi.encode(profile)), open at once, with script/List.s.sol. Asset ids are names, each keccak256(\"dltx.asset.\" ‖ name) (\"\" is none); words are left-aligned strings; each section's data is its member type's struct (`aave`: AaveSection for member types 2, 4 and 5; `hyperliquid`: HyperliquidSection for member type 3), abi-encoded. The id is the registry's entry id, keccak256(abi.encode(uint8(3), bytes32(0), abi.encode(profile))), and the file's name (test/Pins.t.sol checks it, and that the profile equals the fork suite's, script/Chains.sol). The pools a long's sales use are no part of a profile: each owner signs its leg's pool set. Every value but the hub's pins (Arbitrum One's own feeds: the hub sits on Arbitrum beside its long) is carried unchanged from the asset profile it replaces; the reads that justify each are in `provenance`.",
+  "id": "0xcade63847332d586e073727ff1adfb6373e3a9a5be75d1baaf1eba926e6c9600",
+  "profile": {
+    "underlying": "BTC",
+    "pins": [
+      {
+        "asset": "BTC",
+        "kind": 1,
+        "feed": "0x6ce185860a4963106506C203335A2910413708e9",
+        "baseFeed": "0x0000000000000000000000000000000000000000",
+        "maxAge": 2355
+      },
+      {
+        "asset": "WBTC",
+        "kind": 2,
+        "feed": "0x0017abAc5b6f291F9164e35B1234CA1D697f9CF4",
+        "baseFeed": "0x6ce185860a4963106506C203335A2910413708e9",
+        "maxAge": 90000
+      }
+    ],
+    "sections": [
+      {
+        "memberType": 2,
+        "holding": "WBTC",
+        "aave": {
+          "asset": "0x2f2a2543B76A4166549F7aaB2e75Bef0aefC5B0f",
+          "assetDecimals": 8,
+          "aAsset": "0x078f358208685046a11C85e8ad32895DED33A249",
+          "assetIsToken0": true,
+          "minBoundBp": 60,
+          "rateFeed": "0x0017abAc5b6f291F9164e35B1234CA1D697f9CF4",
+          "rateDescription": "WBTC / BTC",
+          "rateMaxAge": 90000,
+          "assetToPeg": "0x0000000000000000000000000000000000000000",
+          "pegToBase": "0x0000000000000000000000000000000000000000",
+          "sourceMaxAge": 90000
+        }
+      },
+      {
+        "memberType": 3,
+        "holding": "BTC",
+        "hyperliquid": {
+          "perp": 0,
+          "perpCoin": "BTC",
+          "szDecimals": 5
+        }
+      }
+    ]
+  },
+  "provenance": {
+    "underlying": "WBTC is BTC",
+    "pins[0]": "Chainlink BTC / USD on Arbitrum One (description() \"BTC / USD\", 8 decimals), the hub on Arbitrum beside its long: the feed's 1,755 s heartbeat (0.05 % deviation; at most 301 s between its last 150 rounds) + 10 minutes",
+    "pins[1]": "Chainlink WBTC / BTC on Arbitrum One (description() \"WBTC / BTC\", 8 decimals), the leg's rate feed too, × BTC / USD on Arbitrum One: the slower feed's 24 h heartbeat + 1 h",
+    "sections[0].memberType": "Arbitrum's AAVE V3's member type (2)",
+    "sections[0].holding": "Assets.WBTC",
+    "sections[0].aave.asset": "WBTC on Arbitrum One",
+    "sections[0].aave.assetDecimals": "WBTC.decimals()",
+    "sections[0].aave.aAsset": "AAVE Pool(0x794a…14aD).getReserveData(WBTC).aTokenAddress",
+    "sections[0].aave.assetIsToken0": "WBTC 0x2f2a… < USDC 0xaf88…",
+    "sections[0].aave.minBoundBp": "a 0.05 % pool's fee 5 + flash premium 5 + a band-sized repay's impact ≈ 30 + margin 20",
+    "sections[0].aave.rateFeed": "Chainlink WBTC / BTC on Arbitrum One",
+    "sections[0].aave.rateDescription": "rateFeed.description()",
+    "sections[0].aave.rateMaxAge": "the feed's 24 h heartbeat + 1 h",
+    "sections[0].aave.assetToPeg": "none: AAVE V3 Arbitrum's source for WBTC answers rounds of its own",
+    "sections[0].aave.pegToBase": "none",
+    "sections[0].aave.sourceMaxAge": "AAVE V3 Arbitrum's source for the asset, a Chainlink feed: its 24 h heartbeat + 1 h",
+    "sections[1].memberType": "the Hyperliquid leg (3)",
+    "sections[1].holding": "derived: keccak256(\"dltx.asset.\" ‖ perpCoin) = Assets.BTC",
+    "sections[1].hyperliquid.perp": "Hyperliquid DEX 0 index of BTC",
+    "sections[1].hyperliquid.perpCoin": "perpAssetInfo(0).coin",
+    "sections[1].hyperliquid.szDecimals": "perpAssetInfo(0).szDecimals"
+  }
+}

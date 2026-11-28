@@ -1,0 +1,54 @@
+{
+  "$comment": "The HYPE profile for a short on Hyperliquid's HYPE perp held with HYPE spot in portfolio margin, one `Profile` (src/Types.sol). Not listed at deployment: the registry's admin lists it as a PROFILE entry (category 3, the zero line, data abi.encode(profile)), open at once, with script/ListPortfolioMargin.s.sol. Asset ids are names, each keccak256(\"dltx.asset.\" ‖ name); words are left-aligned strings; the section's data is `portfolioMargin`: HyperliquidPortfolioMarginSection for member type 6, abi-encoded. The id is the registry's entry id, keccak256(abi.encode(uint8(3), bytes32(0), abi.encode(profile))), and the file's name (test/PinsPortfolioMargin.t.sol checks it, and that the profile equals the one in script/Chains.sol).",
+  "id": "0x5be1e772b9430cda15f1052bede112eae0051bf6080b725112d186495a922c8e",
+  "profile": {
+    "underlying": "HYPE",
+    "pins": [
+      {
+        "asset": "HYPE",
+        "kind": 1,
+        "feed": "0xf9ce4fE2F0EcE0362cb416844AE179a49591D567",
+        "baseFeed": "0x0000000000000000000000000000000000000000",
+        "maxAge": 90000
+      },
+      {
+        "asset": "",
+        "kind": 0,
+        "feed": "0x0000000000000000000000000000000000000000",
+        "baseFeed": "0x0000000000000000000000000000000000000000",
+        "maxAge": 0
+      }
+    ],
+    "sections": [
+      {
+        "memberType": 6,
+        "holding": "HYPE",
+        "portfolioMargin": {
+          "perp": 159,
+          "perpCoin": "HYPE",
+          "perpSzDecimals": 2,
+          "spotPair": 107,
+          "spotToken": 150,
+          "spotSzDecimals": 2,
+          "maxShortNtlCeil": 10000000000000,
+          "maxOrderSz": 8000
+        }
+      }
+    ]
+  },
+  "provenance": {
+    "underlying": "the HYPE perp's coin, and the HYPE token's name",
+    "pins[0]": "Chainlink HYPE / USD on Arbitrum One (description() \"HYPE / USD\", 8 decimals): the hub reads it on its own chain; 90,000 s, a day and a margin",
+    "pins[1]": "unused",
+    "sections[0].memberType": "the portfolio-margin Hyperliquid leg (6)",
+    "sections[0].holding": "derived: keccak256(\"dltx.asset.\" ‖ perpCoin)",
+    "sections[0].portfolioMargin.perp": "Hyperliquid DEX 0 index of HYPE",
+    "sections[0].portfolioMargin.perpCoin": "perpAssetInfo(159).coin",
+    "sections[0].portfolioMargin.perpSzDecimals": "perpAssetInfo(159).szDecimals",
+    "sections[0].portfolioMargin.spotPair": "the HYPE / USDC spot pair's index",
+    "sections[0].portfolioMargin.spotToken": "the HYPE token's index",
+    "sections[0].portfolioMargin.spotSzDecimals": "tokenInfo(150).szDecimals",
+    "sections[0].portfolioMargin.maxShortNtlCeil": "half of the HYPE perp's first margin tier, whose notional ends at 20,000,000 USD: 10,000,000 USD x 1e6",
+    "sections[0].portfolioMargin.maxOrderSz": "80 HYPE in the perp's size units (2 decimals)"
+  }
+}

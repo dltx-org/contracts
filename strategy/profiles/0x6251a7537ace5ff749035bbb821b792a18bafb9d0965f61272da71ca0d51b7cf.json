@@ -1,0 +1,74 @@
+{
+  "$comment": "The ETH launch profile for a long on Arbitrum's AAVE V3 and a short on Hyperliquid, one `Profile` (src/Types.sol). Not listed at deployment: the registry's admin lists it as a PROFILE entry (category 3, the zero line, data abi.encode(profile)), open at once, with script/List.s.sol. Asset ids are names, each keccak256(\"dltx.asset.\" ‖ name) (\"\" is none); words are left-aligned strings; each section's data is its member type's struct (`aave`: AaveSection for member types 2, 4 and 5; `hyperliquid`: HyperliquidSection for member type 3), abi-encoded. The id is the registry's entry id, keccak256(abi.encode(uint8(3), bytes32(0), abi.encode(profile))), and the file's name (test/Pins.t.sol checks it, and that the profile equals the fork suite's, script/Chains.sol). The pools a long's sales use are no part of a profile: each owner signs its leg's pool set. Every value but the hub's pins (Arbitrum One's own feeds: the hub sits on Arbitrum beside its long) is carried unchanged from the asset profile it replaces; the reads that justify each are in `provenance`.",
+  "id": "0x6251a7537ace5ff749035bbb821b792a18bafb9d0965f61272da71ca0d51b7cf",
+  "profile": {
+    "underlying": "ETH",
+    "pins": [
+      {
+        "asset": "ETH",
+        "kind": 1,
+        "feed": "0x639Fe6ab55C921f74e7fac1ee960C0B6293ba612",
+        "baseFeed": "0x0000000000000000000000000000000000000000",
+        "maxAge": 2355
+      },
+      {
+        "asset": "",
+        "kind": 0,
+        "feed": "0x0000000000000000000000000000000000000000",
+        "baseFeed": "0x0000000000000000000000000000000000000000",
+        "maxAge": 0
+      }
+    ],
+    "sections": [
+      {
+        "memberType": 2,
+        "holding": "ETH",
+        "aave": {
+          "asset": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1",
+          "assetDecimals": 18,
+          "aAsset": "0xe50fA9b3c56FfB159cB0FCA61F5c9D750e8128c8",
+          "assetIsToken0": true,
+          "minBoundBp": 30,
+          "rateFeed": "0x0000000000000000000000000000000000000000",
+          "rateDescription": "",
+          "rateMaxAge": 0,
+          "assetToPeg": "0x0000000000000000000000000000000000000000",
+          "pegToBase": "0x0000000000000000000000000000000000000000",
+          "sourceMaxAge": 90000
+        }
+      },
+      {
+        "memberType": 3,
+        "holding": "ETH",
+        "hyperliquid": {
+          "perp": 1,
+          "perpCoin": "ETH",
+          "szDecimals": 4
+        }
+      }
+    ]
+  },
+  "provenance": {
+    "underlying": "WETH is ETH",
+    "pins[0]": "Chainlink ETH / USD on Arbitrum One (description() \"ETH / USD\", 8 decimals), the hub on Arbitrum beside its long: the feed's 1,755 s heartbeat (0.05 % deviation; at most 181 s between its last 150 rounds) + 10 minutes",
+    "pins[1]": "unused",
+    "sections[0].memberType": "Arbitrum's AAVE V3's member type (2)",
+    "sections[0].holding": "Assets.ETH: WETH is ETH, no rate feed",
+    "sections[0].aave.asset": "WETH on Arbitrum One",
+    "sections[0].aave.assetDecimals": "WETH.decimals()",
+    "sections[0].aave.aAsset": "AAVE Pool(0x794a…14aD).getReserveData(WETH).aTokenAddress",
+    "sections[0].aave.assetIsToken0": "WETH 0x82aF… < USDC 0xaf88…",
+    "sections[0].aave.minBoundBp": "version 1's floor of the owner's bound",
+    "sections[0].aave.rateFeed": "none",
+    "sections[0].aave.rateDescription": "none",
+    "sections[0].aave.rateMaxAge": "none",
+    "sections[0].aave.assetToPeg": "none: AAVE V3 Arbitrum's source for WETH answers rounds of its own",
+    "sections[0].aave.pegToBase": "none",
+    "sections[0].aave.sourceMaxAge": "AAVE V3 Arbitrum's source for the asset, a Chainlink feed: its 24 h heartbeat + 1 h",
+    "sections[1].memberType": "the Hyperliquid leg (3)",
+    "sections[1].holding": "derived: keccak256(\"dltx.asset.\" ‖ perpCoin) = Assets.ETH",
+    "sections[1].hyperliquid.perp": "Hyperliquid DEX 0 index of ETH",
+    "sections[1].hyperliquid.perpCoin": "perpAssetInfo(1).coin",
+    "sections[1].hyperliquid.szDecimals": "perpAssetInfo(1).szDecimals"
+  }
+}

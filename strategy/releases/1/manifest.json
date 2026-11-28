@@ -1,0 +1,22 @@
+{
+  "release": 1,
+  "contracts": [
+    "Hub",
+    "HubFee",
+    "HubUnwind",
+    "HubOwner",
+    "HubValue",
+    "AaveV3Leg",
+    "AaveV3LegMarket",
+    "AaveV3LegUnwindDebt",
+    "AaveV3LegUnwindResidue",
+    "AaveV3LegReadings",
+    "AaveV3LegRewards",
+    "AaveV3LegLever",
+    "HyperliquidLeg",
+    "HyperliquidLegRoute",
+    "HyperliquidLegUnwind",
+    "HyperliquidLegMargin",
+    "LegOwner"
+  ]
+}

@@ -1,0 +1,56 @@
+# The DLTX contracts: the kernel, the registry, the builder, the hub, the AAVE V3 family leg
+# and the Hyperliquid leg. The kernel, the registry and the builder have one address on every EVM chain
+# (the deterministic deployer); the members run on Ethereum, Arbitrum and HyperEVM, so one build serves
+# them all. That is `paris` (no PUSH0, no MCOPY, no transient storage): nothing here needs more, and every
+# chain accepts it. The build must be byte-identical everywhere, so the metadata hash is off.
+[profile.default]
+src = "src"
+out = "out"
+libs = ["dependencies"]
+test = "test"
+script = "script"
+solc = "0.8.38"
+evm_version = "paris"
+optimizer = true
+optimizer_runs = 200
+via_ir = true
+bytecode_hash = "none"
+cbor_metadata = false
+# read access: the compiler's output, the pins, the launch profiles, the pinned creation codes, and the
+# released code and layouts the compatibility harness replays; write access: the listing's batch files
+fs_permissions = [
+  { access = "read", path = "./pins" },
+  { access = "read", path = "./releases" },
+  { access = "read", path = "./layout" },
+  { access = "read", path = "./out" },
+  { access = "read", path = "./profiles" },
+  { access = "read", path = "./test/fixtures" },
+  { access = "read-write", path = "./listing" },
+]
+# HyperEVM's small blocks hold 2-3M gas; a fork test creates a strategy's members in one call
+# (test settings only: the bytecode does not depend on them)
+disable_block_gas_limit = true
+# the vendored libraries' own warnings are theirs: the build reports ours only
+ignored_warnings_from = ["dependencies"]
+remappings = [
+  "forge-std/=dependencies/forge-std-1.9.4/src/",
+  "@openzeppelin/contracts/=dependencies/@openzeppelin-contracts-5.6.1/",
+]
+
+[rpc_endpoints]
+mainnet = "${MAINNET_RPC_URL}"
+arbitrum = "${ARBITRUM_RPC_URL}"
+hyperevm = "${HYPEREVM_RPC_URL}"
+
+[dependencies]
+forge-std = "1.9.4"
+"@openzeppelin-contracts" = "5.6.1"
+
+[soldeer]
+# The remappings are pinned above; soldeer must not rewrite them under versioned names.
+remappings_generate = false
+remappings_regenerate = false
+
+[lint]
+# The build gate is the compiler and the tests; forge-lint advisories are not part of the on-chain tier.
+lint_on_build = false

@@ -1,0 +1,174 @@
+{
+  "$comment": "The owner's typed data and the builder's derivations at fixed inputs, as the contracts compute them: test/OwnerVectors.t.sol reads `inputs` and holds every output below to the contracts' own code, and off-chain encoders are held to the same file. The outputs are forge's (console.logBytes32 / logAddress of that test), never another implementation's. Integers are decimal text.",
+  "inputs": {
+    "owner": "0x00000000000000000000000000000000000a11ce",
+    "builder": "0x57efdd5e6457ba04dbb9956a9bd8a79235aa4407",
+    "registry": "0xc264f6ecfda2c12401121b27d74bea3ba4cf5d9a",
+    "kernel": "0x8ac9723e9890ec10ac84c36f0ef5042fbf742d8d",
+    "upgrade": {
+      "items": [
+        {
+          "chainId": "1",
+          "member": "0x000000000000000000000000000000000000b0b1",
+          "what": "1",
+          "target": "0x1111111111111111111111111111111111111111111111111111111111111111",
+          "generation": "0",
+          "nonce": "0"
+        },
+        {
+          "chainId": "42161",
+          "member": "0x000000000000000000000000000000000000b0b2",
+          "what": "2",
+          "target": "0x000000000000000000000000c264f6ecfda2c12401121b27d74bea3ba4cf5d9a",
+          "generation": "2",
+          "nonce": "3"
+        }
+      ],
+      "deadline": "1800000000"
+    },
+    "stop": {
+      "items": [
+        {
+          "chainId": "1",
+          "member": "0x000000000000000000000000000000000000b0b1",
+          "runEpoch": "4",
+          "stopCount": "2",
+          "generation": "0"
+        },
+        {
+          "chainId": "999",
+          "member": "0x000000000000000000000000000000000000b0b3",
+          "runEpoch": "5",
+          "stopCount": "0",
+          "generation": "1"
+        }
+      ],
+      "deadline": "1800000003"
+    },
+    "transfer": {
+      "members": [
+        {
+          "chainId": "1",
+          "member": "0x000000000000000000000000000000000000b0b1",
+          "generation": "0"
+        },
+        {
+          "chainId": "42161",
+          "member": "0x000000000000000000000000000000000000b0b2",
+          "generation": "0"
+        },
+        {
+          "chainId": "999",
+          "member": "0x000000000000000000000000000000000000b0b3",
+          "generation": "1"
+        }
+      ],
+      "newOwner": "0x00000000000000000000000000000000000b0b0b",
+      "deadline": "1800000002"
+    },
+    "allow": {
+      "chainId": "42161",
+      "member": "0x000000000000000000000000000000000000b0b2",
+      "runEpoch": "2",
+      "stopCount": "1",
+      "generation": "1",
+      "nonce": "8",
+      "deadline": "1800000004"
+    },
+    "run": {
+      "members": [
+        {
+          "chainId": "42161",
+          "member": "0x000000000000000000000000000000000000b0b2",
+          "generation": "0"
+        },
+        {
+          "chainId": "999",
+          "member": "0x000000000000000000000000000000000000b0b3",
+          "generation": "1"
+        }
+      ],
+      "runEpoch": "2",
+      "group": "3",
+      "deadline": "1800000005"
+    },
+    "set_setting": {
+      "chainId": "1",
+      "member": "0x000000000000000000000000000000000000b0b1",
+      "key": "10",
+      "value": "0x00000000000000000000000000000000000000000000000010a741a462780000",
+      "generation": "1",
+      "nonce": "10",
+      "deadline": "1800000006"
+    },
+    "request_withdraw": {
+      "chainId": "1",
+      "member": "0x000000000000000000000000000000000000b0b1",
+      "amount": "2500000000",
+      "generation": "1",
+      "nonce": "11",
+      "deadline": "1800000007"
+    },
+    "config": {
+      "salt": "0x4444444444444444444444444444444444444444444444444444444444444444",
+      "kind": "0x5555555555555555555555555555555555555555555555555555555555555555",
+      "releases": [
+        "0x6666666666666666666666666666666666666666666666666666666666666661",
+        "0x6666666666666666666666666666666666666666666666666666666666666662",
+        "0x6666666666666666666666666666666666666666666666666666666666666663"
+      ],
+      "kernels": [
+        "0x7777777777777777777777777777777777777777777777777777777777777771",
+        "0x7777777777777777777777777777777777777777777777777777777777777772",
+        "0x7777777777777777777777777777777777777777777777777777777777777773"
+      ],
+      "profile": "0x8eeb1bb99edb86d0935835e074a6152dd8984b9250902fc93ca21d5f4f920bbe",
+      "hub": {
+        "fastFeeCapBp": "50",
+        "feeBudgetBp": "500",
+        "feeRateBp": "2000",
+        "collect": true
+      },
+      "aave": {
+        "healthFloor": "1050000000000000000",
+        "oracleBoundBp": "300",
+        "dailyLossBp": "500",
+        "fastFeeCapBp": "50",
+        "pools": [
+          "0xc6962004f452be9203591991d15f6b388e09e8d0",
+          "0x0000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000"
+        ],
+        "debtRoute": "0",
+        "debtCapBp": "0"
+      },
+      "hyperliquid": {
+        "orderBoundBp": "500",
+        "fastFeeCapBp": "50",
+        "feeBudgetBp": "500",
+        "side": "2",
+        "maxLeverageX100": "1000",
+        "growBoundBp": "15",
+        "reduceBoundBp": "15",
+        "hyperliquidReferral": true
+      }
+    }
+  },
+  "digests": {
+    "upgrade": "0xbdd0c275846624fe23b303cbf7e25db0cf591767bc6dab5412d93254d5a11540",
+    "stop": "0x1ce780e1cf055c11e600c129d4101f287cbf6da1336a5058161e6126dbb670ac",
+    "transfer": "0xa95ed7520ebe7c2bb3cc7f8e60ceece70fd1f46e970cd88036a8b871886ebb14",
+    "allow": "0xfe8ad59a67406edd2bdba91cb31de12c8e62348876c38ea45a0bb3528d676040",
+    "run": "0x1ad40b7eddb531c303d791b27f5f2fcfeb928d928281d9c54121489763d8d8ba",
+    "set_setting": "0xa8ecadc018803d094b2a2f1bebbdeaffd6b829e5a3692333743eadb9370def69",
+    "request_withdraw": "0x62c3b5f4bd319f995361b073c836003c5032006a8740c970a49b173f9a2ef69c",
+    "create_run": "0x5d9ff44e347295691a5a7e35aef42e81da994a5380b760c6ac9fb7ffff70e541"
+  },
+  "configHash": "0x169ee8dcbe5c5569ae41e2409322fea57ea6961b29a1ec9fb31b8a71223d2c17",
+  "members": [
+    "0xEf273A5182aAEd7FA3ED047AdC425f2fe3A2E186",
+    "0xDA218D86Ef4d333e58B0894fc2e8B4af5F3fDB68",
+    "0xca3D1d17dF2CDa71d773368B5dfEEdA05cc3762c"
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "$comment": "The BTC (WBTC) launch profile for a long on Spark and a short on Hyperliquid, one `Profile` (src/Types.sol). Not listed at deployment: the registry's admin lists it as a PROFILE entry (category 3, the zero line, data abi.encode(profile)), open at once, with script/List.s.sol. Asset ids are names, each keccak256(\"dltx.asset.\" ‖ name) (\"\" is none); words are left-aligned strings; each section's data is its member type's struct (`aave`: AaveSection for member types 2, 4 and 5; `hyperliquid`: HyperliquidSection for member type 3), abi-encoded. The id is the registry's entry id, keccak256(abi.encode(uint8(3), bytes32(0), abi.encode(profile))), and the file's name (test/Pins.t.sol checks it, and that the profile equals the fork suite's, script/Chains.sol). The pools a long's sales use are no part of a profile: each owner signs its leg's pool set. Every value is carried unchanged from the asset profile it replaces; the reads that justify each are in `provenance`.",
+  "id": "0xac59d16c584dc14afa51130482145809615a0ad9b369ea9269f35b87938ff462",
+  "profile": {
+    "underlying": "BTC",
+    "pins": [
+      {
+        "asset": "BTC",
+        "kind": 1,
+        "feed": "0xF4030086522a5bEEa4988F8cA5B36dbC97BeE88c",
+        "baseFeed": "0x0000000000000000000000000000000000000000",
+        "maxAge": 4200
+      },
+      {
+        "asset": "WBTC",
+        "kind": 2,
+        "feed": "0xfdFD9C85aD200c506Cf9e21F1FD8dd01932FBB23",
+        "baseFeed": "0xF4030086522a5bEEa4988F8cA5B36dbC97BeE88c",
+        "maxAge": 90000
+      }
+    ],
+    "sections": [
+      {
+        "memberType": 5,
+        "holding": "WBTC",
+        "aave": {
+          "asset": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
+          "assetDecimals": 8,
+          "aAsset": "0x4197ba364AE6698015AE5c1468f54087602715b2",
+          "assetIsToken0": true,
+          "minBoundBp": 100,
+          "rateFeed": "0x0000000000000000000000000000000000000000",
+          "rateDescription": "",
+          "rateMaxAge": 0,
+          "assetToPeg": "0xfdFD9C85aD200c506Cf9e21F1FD8dd01932FBB23",
+          "pegToBase": "0xF4030086522a5bEEa4988F8cA5B36dbC97BeE88c",
+          "sourceMaxAge": 90000
+        }
+      },
+      {
+        "memberType": 3,
+        "holding": "BTC",
+        "hyperliquid": {
+          "perp": 0,
+          "perpCoin": "BTC",
+          "szDecimals": 5
+        }
+      }
+    ]
+  },
+  "provenance": {
+    "underlying": "WBTC is BTC",
+    "pins[0]": "Chainlink BTC / USD on Ethereum (description() \"BTC / USD\", 8 decimals): the feed's 1 h heartbeat, at most 3,636 s between rounds, + 564 s: 70 minutes",
+    "pins[1]": "Chainlink WBTC / BTC on Ethereum (description() \"WBTC / BTC\", 8 decimals) × BTC / USD: the slower feed's 24 h heartbeat + 1 h",
+    "sections[0].memberType": "Spark's member type (5)",
+    "sections[0].holding": "Assets.WBTC",
+    "sections[0].aave.asset": "WBTC on Ethereum",
+    "sections[0].aave.assetDecimals": "WBTC.decimals()",
+    "sections[0].aave.aAsset": "Spark Pool(0xC13e…E987).getReserveData(WBTC).aTokenAddress, spWBTC",
+    "sections[0].aave.assetIsToken0": "WBTC 0x2260… < USDC 0xA0b8…, so WBTC is token0",
+    "sections[0].aave.minBoundBp": "100 bp, the Ethereum deployments' cap on an owner's bound (maxOracleBoundBp): the 0.30 % pool's fee (30 bp) and its impact (20 bp at 1 BTC, 65 bp at 5 BTC) leave little of it for the oracle's lag",
+    "sections[0].aave.rateFeed": "none: Spark's source for WBTC (a WBTC / BTC × 0xF403…E88c BTC / USD adapter) already carries the WBTC discount",
+    "sections[0].aave.rateDescription": "none",
+    "sections[0].aave.rateMaxAge": "none",
+    "sections[0].aave.assetToPeg": "the source's ASSET_TO_PEG(): Chainlink WBTC / BTC on Ethereum (description() \"WBTC / BTC\"), shared with AAVE V3 Ethereum; the leg refuses an adapter naming another",
+    "sections[0].aave.pegToBase": "the source's PEG_TO_BASE(): Chainlink BTC / USD 0xF403…E88c (description() \"BTC / USD\"), the hub's pin too; the leg refuses an adapter naming another, or the two in the other order",
+    "sections[0].aave.sourceMaxAge": "the pegged source's rate to its peg, Chainlink WBTC / BTC on Ethereum: its 24 h heartbeat + 1 h",
+    "sections[1].memberType": "the Hyperliquid leg (3)",
+    "sections[1].holding": "derived: keccak256(\"dltx.asset.\" ‖ perpCoin) = Assets.BTC",
+    "sections[1].hyperliquid.perp": "Hyperliquid DEX 0 index of BTC",
+    "sections[1].hyperliquid.perpCoin": "perpAssetInfo(0).coin",
+    "sections[1].hyperliquid.szDecimals": "perpAssetInfo(0).szDecimals"
+  }
+}

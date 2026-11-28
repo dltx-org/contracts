@@ -1,0 +1,1120 @@
+{
+  "constants": {
+    "CONV_BAND_BP": "50",
+    "OFFSET": "2000000000000000",
+    "MAX_SUPPLY_HYPE": "100000000000000"
+  },
+  "readings": [
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "5798936821601",
+        "supplyUsdc": "0",
+        "accountValue": "9318150000",
+        "szi": "-150000",
+        "mark": "626138",
+        "oracle": "626138",
+        "spotPx": "62613800",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "1",
+      "caseMayBorrow": "1",
+      "ratioBp": "7102",
+      "cashT": "-48671218217",
+      "pcUpper": "62926869"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "0",
+        "supplyUsdc": "10000000000",
+        "accountValue": "9318150000",
+        "szi": "-150000",
+        "mark": "626138",
+        "oracle": "626138",
+        "spotPx": "62613800",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "0",
+      "caseMayBorrow": "2",
+      "ratioBp": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+      "cashT": "9418150000",
+      "pcUpper": "62926869"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "0",
+        "supplyUsdc": "0",
+        "accountValue": "-5",
+        "szi": "-150000",
+        "mark": "626138",
+        "oracle": "626138",
+        "spotPx": "62613800",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "0",
+      "caseMayBorrow": "2",
+      "ratioBp": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+      "cashT": "-5",
+      "pcUpper": "62926869"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "1",
+        "borrowUsdc": "5798936821601",
+        "supplyUsdc": "0",
+        "accountValue": "9318150000",
+        "szi": "-150000",
+        "mark": "626138",
+        "oracle": "626138",
+        "spotPx": "62613800",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "2",
+      "caseMayBorrow": "2",
+      "ratioBp": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+      "cashT": "-48671218217",
+      "pcUpper": "62926869"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "1",
+        "borrowUsdc": "0",
+        "supplyUsdc": "10000000000",
+        "accountValue": "9318150000",
+        "szi": "-150000",
+        "mark": "626138",
+        "oracle": "626138",
+        "spotPx": "62613800",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "2",
+      "caseMayBorrow": "2",
+      "ratioBp": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+      "cashT": "9418150000",
+      "pcUpper": "62926869"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "5798936821601",
+        "supplyUsdc": "0",
+        "accountValue": "9318150000",
+        "szi": "1",
+        "mark": "626138",
+        "oracle": "626138",
+        "spotPx": "62613800",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "2",
+      "caseMayBorrow": "2",
+      "ratioBp": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+      "cashT": "-48671218217",
+      "pcUpper": "62926869"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "5798936821601",
+        "supplyUsdc": "0",
+        "accountValue": "9318150000",
+        "szi": "0",
+        "mark": "626138",
+        "oracle": "626138",
+        "spotPx": "62613800",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "1",
+      "caseMayBorrow": "1",
+      "ratioBp": "6316",
+      "cashT": "-48671218217",
+      "pcUpper": "62926869"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "5000000000",
+        "supplyUsdc": "0",
+        "accountValue": "50000000",
+        "szi": "-150000",
+        "mark": "626138",
+        "oracle": "626138",
+        "spotPx": "62613800",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "2",
+      "caseMayBorrow": "2",
+      "ratioBp": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+      "cashT": "0",
+      "pcUpper": "62926869"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "5000000001",
+        "supplyUsdc": "0",
+        "accountValue": "50000000",
+        "szi": "-150000",
+        "mark": "626138",
+        "oracle": "626138",
+        "spotPx": "62613800",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "1",
+      "caseMayBorrow": "1",
+      "ratioBp": "1151",
+      "cashT": "-1",
+      "pcUpper": "62926869"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "4999999999",
+        "supplyUsdc": "0",
+        "accountValue": "50000000",
+        "szi": "-150000",
+        "mark": "626138",
+        "oracle": "626138",
+        "spotPx": "62613800",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "2",
+      "caseMayBorrow": "2",
+      "ratioBp": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+      "cashT": "0",
+      "pcUpper": "62926869"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "5000000100",
+        "supplyUsdc": "0",
+        "accountValue": "50000000",
+        "szi": "-150000",
+        "mark": "626138",
+        "oracle": "626138",
+        "spotPx": "62613800",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "1",
+      "caseMayBorrow": "1",
+      "ratioBp": "1151",
+      "cashT": "-1",
+      "pcUpper": "62926869"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "5000000099",
+        "supplyUsdc": "0",
+        "accountValue": "50000000",
+        "szi": "-150000",
+        "mark": "626138",
+        "oracle": "626138",
+        "spotPx": "62613800",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "1",
+      "caseMayBorrow": "1",
+      "ratioBp": "1151",
+      "cashT": "-1",
+      "pcUpper": "62926869"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "1",
+        "supplyUsdc": "1",
+        "accountValue": "-1",
+        "szi": "-150000",
+        "mark": "626138",
+        "oracle": "626138",
+        "spotPx": "62613800",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "1",
+      "caseMayBorrow": "1",
+      "ratioBp": "1151",
+      "cashT": "-1",
+      "pcUpper": "62926869"
+    },
+    {
+      "reading": {
+        "supplyHype": "99999999999999",
+        "borrowHype": "0",
+        "borrowUsdc": "5798936821601",
+        "supplyUsdc": "0",
+        "accountValue": "9318150000",
+        "szi": "-150000",
+        "mark": "626138",
+        "oracle": "626138",
+        "spotPx": "62613800",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "1",
+      "caseMayBorrow": "1",
+      "ratioBp": "12",
+      "cashT": "-48671218217",
+      "pcUpper": "62926869"
+    },
+    {
+      "reading": {
+        "supplyHype": "100000000000000",
+        "borrowHype": "0",
+        "borrowUsdc": "5798936821601",
+        "supplyUsdc": "0",
+        "accountValue": "9318150000",
+        "szi": "-150000",
+        "mark": "626138",
+        "oracle": "626138",
+        "spotPx": "62613800",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "2",
+      "caseMayBorrow": "2",
+      "ratioBp": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+      "cashT": "-48671218217",
+      "pcUpper": "62926869"
+    },
+    {
+      "reading": {
+        "supplyHype": "18446744073709551615",
+        "borrowHype": "0",
+        "borrowUsdc": "5798936821601",
+        "supplyUsdc": "0",
+        "accountValue": "9318150000",
+        "szi": "-150000",
+        "mark": "626138",
+        "oracle": "626138",
+        "spotPx": "62613800",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "2",
+      "caseMayBorrow": "2",
+      "ratioBp": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+      "cashT": "-48671218217",
+      "pcUpper": "62926869"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "5798936821601",
+        "supplyUsdc": "0",
+        "accountValue": "9318150000",
+        "szi": "-150000",
+        "mark": "626",
+        "oracle": "626",
+        "spotPx": "62613800",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "6"
+      },
+      "case": "1",
+      "caseMayBorrow": "1",
+      "ratioBp": "6286",
+      "cashT": "-48671218217",
+      "pcUpper": "629130000"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "5798936821601",
+        "supplyUsdc": "0",
+        "accountValue": "9318150000",
+        "szi": "-150000",
+        "mark": "62",
+        "oracle": "62",
+        "spotPx": "62613800",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "7"
+      },
+      "case": "2",
+      "caseMayBorrow": "2",
+      "ratioBp": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+      "cashT": "-48671218217",
+      "pcUpper": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "5798936821601",
+        "supplyUsdc": "0",
+        "accountValue": "9318150000",
+        "szi": "-1500",
+        "mark": "63",
+        "oracle": "63",
+        "spotPx": "62613800",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "0"
+      },
+      "case": "1",
+      "caseMayBorrow": "1",
+      "ratioBp": "5978296749",
+      "cashT": "-48671218217",
+      "pcUpper": "62613800"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "5798936821601",
+        "supplyUsdc": "0",
+        "accountValue": "9318150000",
+        "szi": "-150000",
+        "mark": "626138",
+        "oracle": "626138",
+        "spotPx": "62613800",
+        "ltvX1e4": "6500",
+        "maxLeverage": "0",
+        "perpSzDecimals": "2"
+      },
+      "case": "2",
+      "caseMayBorrow": "2",
+      "ratioBp": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+      "cashT": "-48671218217",
+      "pcUpper": "62926869"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "5798936821601",
+        "supplyUsdc": "0",
+        "accountValue": "9318150000",
+        "szi": "-150000",
+        "mark": "626138",
+        "oracle": "626138",
+        "spotPx": "62613800",
+        "ltvX1e4": "6500",
+        "maxLeverage": "1",
+        "perpSzDecimals": "2"
+      },
+      "case": "1",
+      "caseMayBorrow": "1",
+      "ratioBp": "11496",
+      "cashT": "-48671218217",
+      "pcUpper": "62926869"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "5798936821601",
+        "supplyUsdc": "0",
+        "accountValue": "9318150000",
+        "szi": "-150000",
+        "mark": "626138",
+        "oracle": "626138",
+        "spotPx": "62613800",
+        "ltvX1e4": "6500",
+        "maxLeverage": "255",
+        "perpSzDecimals": "2"
+      },
+      "case": "1",
+      "caseMayBorrow": "1",
+      "ratioBp": "6349",
+      "cashT": "-48671218217",
+      "pcUpper": "62926869"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "5798936821601",
+        "supplyUsdc": "0",
+        "accountValue": "9318150000",
+        "szi": "-150000",
+        "mark": "626138",
+        "oracle": "626138",
+        "spotPx": "62613800",
+        "ltvX1e4": "10000",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "1",
+      "caseMayBorrow": "1",
+      "ratioBp": "5919",
+      "cashT": "-48671218217",
+      "pcUpper": "62926869"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "5798936821601",
+        "supplyUsdc": "0",
+        "accountValue": "9318150000",
+        "szi": "-150000",
+        "mark": "626138",
+        "oracle": "626138",
+        "spotPx": "62613800",
+        "ltvX1e4": "10001",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "2",
+      "caseMayBorrow": "2",
+      "ratioBp": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+      "cashT": "-48671218217",
+      "pcUpper": "62926869"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "5798936821601",
+        "supplyUsdc": "0",
+        "accountValue": "9318150000",
+        "szi": "-150000",
+        "mark": "626138",
+        "oracle": "626138",
+        "spotPx": "62613800",
+        "ltvX1e4": "0",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "1",
+      "caseMayBorrow": "1",
+      "ratioBp": "11296",
+      "cashT": "-48671218217",
+      "pcUpper": "62926869"
+    },
+    {
+      "reading": {
+        "supplyHype": "0",
+        "borrowHype": "0",
+        "borrowUsdc": "5798936821601",
+        "supplyUsdc": "0",
+        "accountValue": "9318150000",
+        "szi": "0",
+        "mark": "626138",
+        "oracle": "626138",
+        "spotPx": "62613800",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "1",
+      "caseMayBorrow": "1",
+      "ratioBp": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+      "cashT": "-48671218217",
+      "pcUpper": "62926869"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "5798936821601",
+        "supplyUsdc": "0",
+        "accountValue": "9318150000",
+        "szi": "0",
+        "mark": "626138",
+        "oracle": "626138",
+        "spotPx": "0",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "1",
+      "caseMayBorrow": "1",
+      "ratioBp": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+      "cashT": "-48671218217",
+      "pcUpper": "62926869"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "5798936821601",
+        "supplyUsdc": "0",
+        "accountValue": "9318150000",
+        "szi": "-150000",
+        "mark": "626138",
+        "oracle": "626138",
+        "spotPx": "0",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "1",
+      "caseMayBorrow": "1",
+      "ratioBp": "123686",
+      "cashT": "-48671218217",
+      "pcUpper": "62926869"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "5798936821601",
+        "supplyUsdc": "0",
+        "accountValue": "9318150000",
+        "szi": "0",
+        "mark": "0",
+        "oracle": "0",
+        "spotPx": "0",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "1",
+      "caseMayBorrow": "1",
+      "ratioBp": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+      "cashT": "-48671218217",
+      "pcUpper": "0"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "5798936821601",
+        "supplyUsdc": "0",
+        "accountValue": "9318150000",
+        "szi": "-150000",
+        "mark": "620000",
+        "oracle": "630000",
+        "spotPx": "61000000",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "1",
+      "caseMayBorrow": "1",
+      "ratioBp": "7249",
+      "cashT": "-48671218217",
+      "pcUpper": "63315000"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "5798936821601",
+        "supplyUsdc": "0",
+        "accountValue": "9318150000",
+        "szi": "-150000",
+        "mark": "620000",
+        "oracle": "630000",
+        "spotPx": "62000000",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "1",
+      "caseMayBorrow": "1",
+      "ratioBp": "7173",
+      "cashT": "-48671218217",
+      "pcUpper": "63315000"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "5798936821601",
+        "supplyUsdc": "0",
+        "accountValue": "9318150000",
+        "szi": "-150000",
+        "mark": "630000",
+        "oracle": "620000",
+        "spotPx": "63400000",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "1",
+      "caseMayBorrow": "1",
+      "ratioBp": "7173",
+      "cashT": "-48671218217",
+      "pcUpper": "63400000"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "5798936821601",
+        "supplyUsdc": "0",
+        "accountValue": "9318150000",
+        "szi": "-150000",
+        "mark": "630000",
+        "oracle": "620000",
+        "spotPx": "63000000",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "1",
+      "caseMayBorrow": "1",
+      "ratioBp": "7173",
+      "cashT": "-48671218217",
+      "pcUpper": "63315000"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "5798936821601",
+        "supplyUsdc": "0",
+        "accountValue": "9318150000",
+        "szi": "-150000",
+        "mark": "626139",
+        "oracle": "626137",
+        "spotPx": "62613800",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "1",
+      "caseMayBorrow": "1",
+      "ratioBp": "7102",
+      "cashT": "-48671218217",
+      "pcUpper": "62926970"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "5798936821601",
+        "supplyUsdc": "0",
+        "accountValue": "9318150000",
+        "szi": "-150000",
+        "mark": "600000",
+        "oracle": "600000",
+        "spotPx": "59700000",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "1",
+      "caseMayBorrow": "1",
+      "ratioBp": "7361",
+      "cashT": "-48671218217",
+      "pcUpper": "60300000"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "5798936821601",
+        "supplyUsdc": "0",
+        "accountValue": "9318150000",
+        "szi": "-150000",
+        "mark": "600000",
+        "oracle": "600000",
+        "spotPx": "59700001",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "1",
+      "caseMayBorrow": "1",
+      "ratioBp": "7361",
+      "cashT": "-48671218217",
+      "pcUpper": "60300000"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "5798936821601",
+        "supplyUsdc": "0",
+        "accountValue": "9318150000",
+        "szi": "-150000",
+        "mark": "600000",
+        "oracle": "600000",
+        "spotPx": "59699999",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "1",
+      "caseMayBorrow": "1",
+      "ratioBp": "7361",
+      "cashT": "-48671218217",
+      "pcUpper": "60300000"
+    },
+    {
+      "reading": {
+        "supplyHype": "99999999999999",
+        "borrowHype": "0",
+        "borrowUsdc": "18446744073709551615",
+        "supplyUsdc": "0",
+        "accountValue": "-9223372036854775808",
+        "szi": "-9223372036854775808",
+        "mark": "18446744073709551615",
+        "oracle": "18446744073709551615",
+        "spotPx": "18446744073709551615",
+        "ltvX1e4": "10000",
+        "maxLeverage": "255",
+        "perpSzDecimals": "6"
+      },
+      "case": "1",
+      "caseMayBorrow": "1",
+      "ratioBp": "20000",
+      "cashT": "-9407839477591871325",
+      "pcUpper": "18538977794078099373075000"
+    },
+    {
+      "reading": {
+        "supplyHype": "1",
+        "borrowHype": "0",
+        "borrowUsdc": "18446744073709551615",
+        "supplyUsdc": "18446744073709551615",
+        "accountValue": "-1",
+        "szi": "-1",
+        "mark": "1",
+        "oracle": "1",
+        "spotPx": "1",
+        "ltvX1e4": "0",
+        "maxLeverage": "1",
+        "perpSzDecimals": "0"
+      },
+      "case": "1",
+      "caseMayBorrow": "1",
+      "ratioBp": "400000040000",
+      "cashT": "-1",
+      "pcUpper": "2"
+    },
+    {
+      "reading": {
+        "supplyHype": "149993461674",
+        "borrowHype": "0",
+        "borrowUsdc": "5798936821601",
+        "supplyUsdc": "0",
+        "accountValue": "9223372036854775807",
+        "szi": "-150000",
+        "mark": "626138",
+        "oracle": "626138",
+        "spotPx": "62613800",
+        "ltvX1e4": "6500",
+        "maxLeverage": "10",
+        "perpSzDecimals": "2"
+      },
+      "case": "2",
+      "caseMayBorrow": "2",
+      "ratioBp": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+      "cashT": "9223371978865407590",
+      "pcUpper": "62926869"
+    },
+    {
+      "reading": {
+        "supplyHype": "100000000",
+        "borrowHype": "0",
+        "borrowUsdc": "990000000",
+        "supplyUsdc": "0",
+        "accountValue": "0",
+        "szi": "-100",
+        "mark": "100000",
+        "oracle": "100000",
+        "spotPx": "100000000",
+        "ltvX1e4": "0",
+        "maxLeverage": "1",
+        "perpSzDecimals": "2"
+      },
+      "case": "1",
+      "caseMayBorrow": "1",
+      "ratioBp": "40000",
+      "cashT": "-9900000",
+      "pcUpper": "100000000"
+    },
+    {
+      "reading": {
+        "supplyHype": "100000000",
+        "borrowHype": "0",
+        "borrowUsdc": "989999999",
+        "supplyUsdc": "0",
+        "accountValue": "0",
+        "szi": "-100",
+        "mark": "100000",
+        "oracle": "100000",
+        "spotPx": "100000000",
+        "ltvX1e4": "0",
+        "maxLeverage": "1",
+        "perpSzDecimals": "2"
+      },
+      "case": "1",
+      "caseMayBorrow": "1",
+      "ratioBp": "40000",
+      "cashT": "-9900000",
+      "pcUpper": "100000000"
+    },
+    {
+      "reading": {
+        "supplyHype": "100000000",
+        "borrowHype": "0",
+        "borrowUsdc": "990000001",
+        "supplyUsdc": "0",
+        "accountValue": "0",
+        "szi": "-100",
+        "mark": "100000",
+        "oracle": "100000",
+        "spotPx": "100000000",
+        "ltvX1e4": "0",
+        "maxLeverage": "1",
+        "perpSzDecimals": "2"
+      },
+      "case": "1",
+      "caseMayBorrow": "1",
+      "ratioBp": "40001",
+      "cashT": "-9900001",
+      "pcUpper": "100000000"
+    }
+  ],
+  "buybackSafe": [
+    {
+      "rBp": "7000",
+      "costBp": "650",
+      "maxLeverage": "10",
+      "safe": true
+    },
+    {
+      "rBp": "7000",
+      "costBp": "651",
+      "maxLeverage": "10",
+      "safe": false
+    },
+    {
+      "rBp": "7000",
+      "costBp": "649",
+      "maxLeverage": "10",
+      "safe": true
+    },
+    {
+      "rBp": "0",
+      "costBp": "1000",
+      "maxLeverage": "10",
+      "safe": true
+    },
+    {
+      "rBp": "0",
+      "costBp": "1001",
+      "maxLeverage": "10",
+      "safe": false
+    },
+    {
+      "rBp": "19999",
+      "costBp": "0",
+      "maxLeverage": "10",
+      "safe": true
+    },
+    {
+      "rBp": "20000",
+      "costBp": "0",
+      "maxLeverage": "10",
+      "safe": false
+    },
+    {
+      "rBp": "8000",
+      "costBp": "0",
+      "maxLeverage": "0",
+      "safe": false
+    },
+    {
+      "rBp": "0",
+      "costBp": "20000",
+      "maxLeverage": "1",
+      "safe": false
+    },
+    {
+      "rBp": "0",
+      "costBp": "20001",
+      "maxLeverage": "1",
+      "safe": false
+    },
+    {
+      "rBp": "0",
+      "costBp": "0",
+      "maxLeverage": "255",
+      "safe": true
+    },
+    {
+      "rBp": "10000",
+      "costBp": "20",
+      "maxLeverage": "255",
+      "safe": false
+    },
+    {
+      "rBp": "10000",
+      "costBp": "19",
+      "maxLeverage": "255",
+      "safe": true
+    },
+    {
+      "rBp": "18446744073709551616",
+      "costBp": "0",
+      "maxLeverage": "10",
+      "safe": false
+    }
+  ],
+  "spotSaleSafe": [
+    {
+      "rBp": "8000",
+      "limitPx": "25000000",
+      "feeBp": "0",
+      "ltvX1e4": "0",
+      "pcUpper": "62500000",
+      "safe": true
+    },
+    {
+      "rBp": "8000",
+      "limitPx": "24999999",
+      "feeBp": "0",
+      "ltvX1e4": "0",
+      "pcUpper": "62500000",
+      "safe": false
+    },
+    {
+      "rBp": "7000",
+      "limitPx": "62000000",
+      "feeBp": "7",
+      "ltvX1e4": "6500",
+      "pcUpper": "63000000",
+      "safe": true
+    },
+    {
+      "rBp": "7000",
+      "limitPx": "40000000",
+      "feeBp": "7",
+      "ltvX1e4": "6500",
+      "pcUpper": "63000000",
+      "safe": true
+    },
+    {
+      "rBp": "0",
+      "limitPx": "0",
+      "feeBp": "0",
+      "ltvX1e4": "0",
+      "pcUpper": "0",
+      "safe": true
+    },
+    {
+      "rBp": "18446744073709551615",
+      "limitPx": "1",
+      "feeBp": "0",
+      "ltvX1e4": "0",
+      "pcUpper": "1",
+      "safe": false
+    },
+    {
+      "rBp": "18446744073709551616",
+      "limitPx": "1",
+      "feeBp": "0",
+      "ltvX1e4": "0",
+      "pcUpper": "1",
+      "safe": false
+    },
+    {
+      "rBp": "8000",
+      "limitPx": "1",
+      "feeBp": "10000",
+      "ltvX1e4": "0",
+      "pcUpper": "1",
+      "safe": false
+    },
+    {
+      "rBp": "8000",
+      "limitPx": "1",
+      "feeBp": "10001",
+      "ltvX1e4": "0",
+      "pcUpper": "1",
+      "safe": false
+    },
+    {
+      "rBp": "8000",
+      "limitPx": "1",
+      "feeBp": "0",
+      "ltvX1e4": "10000",
+      "pcUpper": "1",
+      "safe": true
+    },
+    {
+      "rBp": "8000",
+      "limitPx": "1",
+      "feeBp": "0",
+      "ltvX1e4": "10001",
+      "pcUpper": "1",
+      "safe": false
+    },
+    {
+      "rBp": "8000",
+      "limitPx": "340282366920938463463374607431768211455",
+      "feeBp": "0",
+      "ltvX1e4": "0",
+      "pcUpper": "1",
+      "safe": true
+    },
+    {
+      "rBp": "8000",
+      "limitPx": "340282366920938463463374607431768211456",
+      "feeBp": "0",
+      "ltvX1e4": "0",
+      "pcUpper": "1",
+      "safe": false
+    },
+    {
+      "rBp": "8000",
+      "limitPx": "1",
+      "feeBp": "0",
+      "ltvX1e4": "0",
+      "pcUpper": "340282366920938463463374607431768211456",
+      "safe": false
+    },
+    {
+      "rBp": "8000",
+      "limitPx": "1",
+      "feeBp": "0",
+      "ltvX1e4": "0",
+      "pcUpper": "340282366920938463463374607431768211455",
+      "safe": false
+    }
+  ]
+}
