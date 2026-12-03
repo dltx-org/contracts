@@ -10,15 +10,20 @@ import {Registry} from "../src/registry/Registry.sol";
 import {KernelLine} from "../src/lib/KernelLine.sol";
 
 /*
- * The launch listing of one chain's registry, for its admin: a wallet, or a Safe.
+ * The listing of one chain's registry, for its admin: a wallet, or a Safe. Every entry the pins name: the
+ * launch entries, then each later release (`Listing.entriesOn`); a run lists only what is missing, so a
+ * new release is listed by running this again once its pieces are deployed.
  *
  *   forge script script/List.s.sol --fork-url <chain>
  *
  * Against a fork of the chain (or a node holding the deployment), at the pinned registry and builder,
- * it builds the chain's launch entries from the pinned data (`Listing.entriesOn`) and lists each entry not
- * yet listed as the registry's admin (`registry.admin()`), each call's id the one computed, then checks
- * the registry's state: every launch entry open with its data, each release its line's newest (kernel
- * release 1 the kernel line's, its kernel answering number 1), each line the builder's.
+ * it builds the chain's entries from the pinned data (`Listing.entriesOn`) and lists each entry not yet
+ * listed as the registry's admin (`registry.admin()`), each call's id the one computed, then checks the
+ * registry's state: every entry listed with its data and open (a release the line's later pinned release
+ * replaces may be retired), each line's newest exactly the release pinned last on it and deployed with its
+ * code hash (kernel release 1 the kernel line's, its kernel answering number 1), each line the builder's.
+ * It lists a release only onto the release pinned before it on its line: that one the line's newest, or
+ * retired with the line holding none; a line's first only onto a line with no newest.
  *
  * An admin that is a wallet (no code) sends the listing itself: the run above simulates it, and
  *
@@ -35,7 +40,8 @@ import {KernelLine} from "../src/lib/KernelLine.sol";
  *
  * Run again on the live chain once the listing is executed: nothing is left to list, the checks pass,
  * and nothing is sent or written. An entry already listed is never listed again (the registry refuses
- * it); one listed but retired, or a line whose newest is another release, fails the checks.
+ * it); one listed but retired, or a line whose newest is a release the pins do not name, fails the checks
+ * and is never listed over.
  */
 contract List is Listing {
     /// A batch call's cost beyond its own execution: its calldata and the Safe's multi-send step.
@@ -62,7 +68,7 @@ contract List is Listing {
         write(calls);
     }
 
-    /// Lists every launch entry missing on this chain from the admin, a wallet: each listing one
+    /// Lists every entry missing on this chain from the admin, a wallet: each listing one
     /// transaction from it once broadcast. Then checks the registry's state. Returns how many it listed.
     function send() public returns (uint256 n) {
         uint256 chainId = block.chainid;
@@ -76,6 +82,7 @@ contract List is Listing {
                 console.log("listed already:", e[i].label);
                 continue;
             }
+            _listable(r, e, i);
             vm.broadcast(admin);
             bytes32 id = r.list(e[i].category, e[i].line, e[i].data);
             require(id == e[i].id, string.concat("the registry's id is not the computed one: ", e[i].label));
@@ -83,10 +90,10 @@ contract List is Listing {
             ++n;
         }
         check(chainId);
-        console.log(string.concat(chain, ": ", vm.toString(e.length), " launch entries, ", vm.toString(n), " listed"));
+        console.log(string.concat(chain, ": ", vm.toString(e.length), " entries, ", vm.toString(n), " listed"));
     }
 
-    /// Lists every launch entry missing on this chain as the impersonated admin, then checks the
+    /// Lists every entry missing on this chain as the impersonated admin, then checks the
     /// registry's state. Returns the calls made, for a Safe's batch files.
     function dryRun() public returns (Call[] memory calls) {
         uint256 chainId = block.chainid;
@@ -102,6 +109,7 @@ contract List is Listing {
                 console.log("listed already:", e[i].label);
                 continue;
             }
+            _listable(r, e, i);
             bytes memory data = abi.encodeCall(Registry.list, (e[i].category, e[i].line, e[i].data));
             uint256 before = gasleft();
             vm.prank(admin);
@@ -114,13 +122,15 @@ contract List is Listing {
             mstore(calls, n)
         }
         check(chainId);
-        console.log(string.concat(chain, ": ", vm.toString(e.length), " launch entries, ", vm.toString(n), " to list"));
+        console.log(string.concat(chain, ": ", vm.toString(e.length), " entries, ", vm.toString(n), " to list"));
     }
 
-    /// Every launch entry of chain `chainId` open with its data, each release its line's newest, and each
-    /// line the builder's; the registry's referral code read back and shown, for the admin to compare with
-    /// the code it set (the registry admits only a well-formed code, so there is nothing more to check).
-    function check(uint256 chainId) public view {
+    /// Every entry of chain `chainId` listed with its data and open, but a release the line's later pinned
+    /// release replaces, which may be retired (a faulty release, superseded); each line's newest exactly
+    /// its last pinned release, deployed with its code; each line the builder's; the registry's referral
+    /// code read back and shown, for the admin to compare with the code it set (the registry admits only a
+    /// well-formed code, so there is nothing more to check).
+    function check(uint256 chainId) public view virtual {
         string memory chain = chainName(chainId);
         Registry r = _registry(chain);
         bytes32 code = r.referralCode();
@@ -129,14 +139,25 @@ contract List is Listing {
         Entry[] memory e = entriesOn(chainId);
         for (uint256 i; i < e.length; ++i) {
             IRegistry.Entry memory got = r.entry(e[i].id);
-            require(r.isOpen(e[i].id), string.concat("not open: ", e[i].label));
             require(
-                got.category == e[i].category && got.line == e[i].line && keccak256(got.data) == keccak256(e[i].data),
+                got.listedAt != 0 && got.category == e[i].category && got.line == e[i].line
+                    && keccak256(got.data) == keccak256(e[i].data),
                 string.concat("not as computed: ", e[i].label)
             );
-            if (e[i].category == VERSION) {
-                require(r.newest(e[i].line) == e[i].id, string.concat("not its line's newest: ", e[i].label));
-            }
+            bool version = e[i].category == VERSION;
+            bytes32 last = version ? _lastOn(e, e[i].line) : e[i].id;
+            require(r.isOpen(e[i].id) || e[i].id != last, string.concat("not open: ", e[i].label));
+            if (!version) continue;
+            // the line's newest is the release pinned last on it, never one the pins do not name
+            require(r.newest(e[i].line) == last, string.concat("not its line's newest: ", e[i].label));
+            if (e[i].id != last) continue;
+            // the newest deployed with its code: a newest whose code is missing refuses every creation on
+            // its line
+            (, address logic, bytes32 codeHash) = abi.decode(e[i].data, (uint32, address, bytes32));
+            require(
+                logic.code.length != 0 && logic.codehash == codeHash,
+                string.concat("not deployed with its code: the newest on the line of ", e[i].label)
+            );
         }
         (, address kernel,) = abi.decode(r.entry(kernelId(chainId)).data, (uint32, address, bytes32));
         require(r.newest(KernelLine.LINE) == kernelId(chainId), "kernel release 1 is not the kernel line's newest");
@@ -147,6 +168,35 @@ contract List is Listing {
             for (uint256 j; j < 3; ++j) {
                 require(b.lineOf(kind, j) == lineOf(kind, j), "a line is not the builder's");
             }
+        }
+    }
+
+    /// Entry `e[i]`, not yet listed, listable now: a release only onto the release pinned before it on its
+    /// line (`_priorOn`), that release its line's newest, or retired with the line holding none (a faulty
+    /// release, replaced); a line's first release only onto a line with no newest. Any other newest is a
+    /// listing the pins do not name, which this release must not bury.
+    function _listable(Registry r, Entry[] memory e, uint256 i) internal view {
+        if (e[i].category != VERSION) return;
+        bytes32 prior = _priorOn(e, i);
+        bytes32 newest = r.newest(e[i].line);
+        require(
+            newest == prior || (newest == bytes32(0) && r.entry(prior).retiredAt != 0),
+            string.concat("its line's newest is not the release pinned before it: ", e[i].label)
+        );
+    }
+
+    /// The release pinned on entry `e[i]`'s line just before it, nothing for the line's first.
+    function _priorOn(Entry[] memory e, uint256 i) internal pure returns (bytes32) {
+        for (uint256 j = i; j > 0; --j) {
+            if (e[j - 1].category == VERSION && e[j - 1].line == e[i].line) return e[j - 1].id;
+        }
+        return bytes32(0);
+    }
+
+    /// The release pinned last on `line`: its newest once listed.
+    function _lastOn(Entry[] memory e, bytes32 line) internal pure returns (bytes32 id) {
+        for (uint256 j; j < e.length; ++j) {
+            if (e[j].category == VERSION && e[j].line == line) id = e[j].id;
         }
     }
 
@@ -197,8 +247,7 @@ contract List is Listing {
     {
         string memory chainId = vm.toString(block.chainid);
         string memory createdAt = vm.toString(vm.unixTime());
-        string memory description =
-            "The launch entries of the DLTX registry on this chain: kernel release 1, kinds, profiles and release 1 of each member logic.";
+        string memory description = _description();
         string memory txs = "";
         string memory txsSerial = "";
         for (uint256 i = from; i < to_; ++i) {
@@ -250,6 +299,11 @@ contract List is Listing {
             txs,
             "]}"
         );
+    }
+
+    /// What the batch files list, in their Transaction Builder description.
+    function _description() internal pure virtual returns (string memory) {
+        return "The entries of the DLTX registry on this chain: kernel release 1, kinds, profiles and each release of each member logic.";
     }
 
     /// The batch files' name stem on `chain`: the chain's name.

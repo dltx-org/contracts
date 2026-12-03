@@ -28,8 +28,13 @@ import {
  * built there), and the chain's legs, each logic after its modules: on Ethereum the AAVE V3 leg on
  * Ethereum's AAVE and Spark's; on Arbitrum the AAVE V3 leg; on HyperEVM the Hyperliquid leg. Each is
  * CREATE2 through the deterministic deployer, salt `keccak256("dltx.<name>")` (the registry's
- * `REGISTRY_SALT`), from this build
- * (`vm.getCode`; `type(X).creationCode` is never used: it would compile every contract into one unit).
+ * `REGISTRY_SALT`). The kernel, the registry and the builder are never released: they come from this
+ * build (`vm.getCode`; `type(X).creationCode` is never used: it would compile every contract into one
+ * unit). Every member logic and module comes from a release, its creation code as `releases/<n>/` pins
+ * it, so a release stays deployable and checkable as it was deployed whatever the sources become:
+ * `pieces(n, chain)` is release `n` on a chain, complete. A piece has one name in every release, so a
+ * piece a release leaves unchanged lands at the address it already has, and one it changes at a new one.
+ * A release's number is the one its changed logics are listed under, on their lines.
  * No piece names another: the registry starts empty, and each logic becomes a release on its kind's line
  * only when the admin lists it, after the deployment. The repay-with-collateral receivers the AAVE legs
  * name are deployed first by their own project; here only their addresses are computed.
@@ -140,13 +145,17 @@ abstract contract Pinning is Script {
 
     // ── the pieces ──────────────────────────────────────────────────────────────────────────────────
 
-    /// The pieces of chain `chainId`, in their deployment order: the kernel, the registry and the builder,
-    /// the legs' owner module, the hub after its four modules (Ethereum and Arbitrum), then each leg logic
-    /// after its modules. Each
-    /// code hash is read where the piece already is, else measured by deploying it in a state that is then
+    /// Release `n`'s pieces on chain `chainId`, in their deployment order: the kernel, the registry and
+    /// the builder (never released: the same three in every release), then the release's members from
+    /// `releases/<n>/`: the legs' owner module, the hub after its four modules (Ethereum and Arbitrum),
+    /// then each leg logic after its modules. A piece keeps its name, and so its salt, in every release:
+    /// a piece whose code in release `n` is an earlier release's byte for byte lands at that release's
+    /// address (reused, never deployed twice), and a changed piece at an address of its own. Each code
+    /// hash is read where the piece already is, else measured by deploying it in a state that is then
     /// thrown away.
-    function pieces(uint256 chainId) public returns (Piece[] memory p) {
+    function pieces(uint256 n, uint256 chainId) public returns (Piece[] memory p) {
         chainName(chainId);
+        require(n >= 1 && n <= releaseCount(), string.concat("no release ", vm.toString(n), " in releases/"));
         p = new Piece[](SHARED + 1 + (chainId == HYPEREVM ? 4 : 5 + (chainId == ETHEREUM ? 14 : 7)));
         uint256 snap = vm.snapshotState();
         // every logic records the chain it is built on, and refuses to run on another
@@ -156,42 +165,40 @@ abstract contract Pinning is Script {
         p[0] = _place("Kernel", vm.getCode("Kernel.sol:Kernel"));
         p[1] = _place("Registry", abi.encodePacked(vm.getCode("Registry.sol:Registry"), abi.encode(ADMIN)));
         p[2] = _place("Builder", abi.encodePacked(vm.getCode("Builder.sol:Builder"), abi.encode(p[1].deployed)));
-        p[3] = _place("LegOwner", vm.getCode("LegOwner.sol:LegOwner"));
-        if (chainId != HYPEREVM) _hub(p, 4, chainId);
+        p[3] = _place("LegOwner", released(n, "LegOwner"));
+        if (chainId != HYPEREVM) _hub(p, 4, chainId, n);
         if (chainId == ETHEREUM) {
-            _family(p, 9, "Ethereum", aaveEthereum());
-            _family(p, 16, "Spark", sparkEthereum());
+            _family(p, 9, "Ethereum", aaveEthereum(), n);
+            _family(p, 16, "Spark", sparkEthereum(), n);
         } else if (chainId == ARBITRUM) {
-            _family(p, 9, "", aaveArbitrum());
+            _family(p, 9, "", aaveArbitrum(), n);
         } else {
-            p[4] = _place(
-                "HyperliquidLegRoute",
-                abi.encodePacked(
-                    vm.getCode("HyperliquidLegRoute.sol:HyperliquidLegRoute"), abi.encode(Chains.USDC_HYPEREVM)
-                )
-            );
-            p[5] = _place(
-                "HyperliquidLegUnwind",
-                abi.encodePacked(
-                    vm.getCode("HyperliquidLegUnwind.sol:HyperliquidLegUnwind"), abi.encode(Chains.USDC_HYPEREVM)
-                )
-            );
-            p[6] = _place(
-                "HyperliquidLegMargin",
-                abi.encodePacked(
-                    vm.getCode("HyperliquidLegMargin.sol:HyperliquidLegMargin"), abi.encode(Chains.USDC_HYPEREVM)
-                )
-            );
+            bytes memory usdc = abi.encode(Chains.USDC_HYPEREVM);
+            p[4] = _place("HyperliquidLegRoute", abi.encodePacked(released(n, "HyperliquidLegRoute"), usdc));
+            p[5] = _place("HyperliquidLegUnwind", abi.encodePacked(released(n, "HyperliquidLegUnwind"), usdc));
+            p[6] = _place("HyperliquidLegMargin", abi.encodePacked(released(n, "HyperliquidLegMargin"), usdc));
             HyperliquidModules memory m = HyperliquidModules(
                 p[4].deployed, p[4].codeHash, p[5].deployed, p[5].codeHash, p[6].deployed, p[6].codeHash, p[3].deployed, p[3].codeHash
             );
-            p[7] = _place(
-                "HyperliquidLeg",
-                abi.encodePacked(vm.getCode("HyperliquidLeg.sol:HyperliquidLeg"), abi.encode(Chains.USDC_HYPEREVM, m))
-            );
+            p[7] = _place("HyperliquidLeg", abi.encodePacked(released(n, "HyperliquidLeg"), abi.encode(Chains.USDC_HYPEREVM, m)));
         }
         vm.revertToState(snap);
         if (was != chainId) vm.chainId(was);
+    }
+
+    /// How many releases `releases/` holds: releases 1 to the highest `n` with a
+    /// `releases/<n>/manifest.json`, none missing below it.
+    function releaseCount() public returns (uint256 n) {
+        while (vm.exists(string.concat(vm.projectRoot(), "/releases/", vm.toString(n + 1), "/manifest.json"))) ++n;
+        require(n >= 1, "no release in releases/");
+    }
+
+    /// Contract `name`'s creation code as release `n` pinned it, `releases/<n>/<name>.hex`: what that
+    /// release deploys, whatever the sources build today.
+    function released(uint256 n, string memory name) public view returns (bytes memory) {
+        return vm.parseBytes(
+            vm.trim(vm.readFile(string.concat(vm.projectRoot(), "/releases/", vm.toString(n), "/", name, ".hex")))
+        );
     }
 
     /// The portfolio-margin leg's pieces on HyperEVM, in their deployment order: its route, unwind and
@@ -206,7 +213,7 @@ abstract contract Pinning is Script {
         uint256 was = block.chainid;
         if (was != chainId) vm.chainId(chainId);
         _deployer();
-        Piece memory owner = _place("LegOwner", vm.getCode("LegOwner.sol:LegOwner"));
+        Piece memory owner = _place("LegOwner", released(1, "LegOwner"));
         string[3] memory modules = ["HyperliquidPortfolioMarginLegRoute", "HyperliquidPortfolioMarginLegUnwind", "HyperliquidPortfolioMarginLegMargin"];
         for (uint256 i; i < 3; ++i) {
             p[i] = _place(
@@ -233,17 +240,16 @@ abstract contract Pinning is Script {
 
     /// The hub's five pieces at `p[first..first+4]`: its fee, unwind, owner and value modules, then the hub with
     /// them, each built with chain `chainId`'s facts (`hubFacts`). The names are the same on both chains.
-    function _hub(Piece[] memory p, uint256 first, uint256 chainId) internal {
+    function _hub(Piece[] memory p, uint256 first, uint256 chainId, uint256 n) internal {
         (address usdc, address sequencer) = hubFacts(chainId);
-        p[first] = _place("HubFee", abi.encodePacked(vm.getCode("HubFee.sol:HubFee"), abi.encode(usdc)));
-        p[first + 1] = _place("HubUnwind", abi.encodePacked(vm.getCode("HubUnwind.sol:HubUnwind"), abi.encode(usdc)));
-        p[first + 2] = _place("HubOwner", abi.encodePacked(vm.getCode("HubOwner.sol:HubOwner"), abi.encode(usdc)));
-        p[first + 3] =
-            _place("HubValue", abi.encodePacked(vm.getCode("HubValue.sol:HubValue"), abi.encode(usdc, sequencer)));
+        p[first] = _place("HubFee", abi.encodePacked(released(n, "HubFee"), abi.encode(usdc)));
+        p[first + 1] = _place("HubUnwind", abi.encodePacked(released(n, "HubUnwind"), abi.encode(usdc)));
+        p[first + 2] = _place("HubOwner", abi.encodePacked(released(n, "HubOwner"), abi.encode(usdc)));
+        p[first + 3] = _place("HubValue", abi.encodePacked(released(n, "HubValue"), abi.encode(usdc, sequencer)));
         p[first + 4] = _place(
             "Hub",
             abi.encodePacked(
-                vm.getCode("Hub.sol:Hub"),
+                released(n, "Hub"),
                 abi.encode(
                     usdc,
                     p[first].deployed,
@@ -261,7 +267,9 @@ abstract contract Pinning is Script {
 
     /// One AAVE V3 family leg's seven pieces first `p[first..first+6]`: its six modules, then the leg with them and
     /// the legs' owner module (`p[3]`); each name carries `suffix` (none for Arbitrum's).
-    function _family(Piece[] memory p, uint256 first, string memory suffix, AaveDeployment memory d) internal {
+    function _family(Piece[] memory p, uint256 first, string memory suffix, AaveDeployment memory d, uint256 n)
+        internal
+    {
         string[6] memory modules = [
             "AaveV3LegMarket",
             "AaveV3LegUnwindDebt",
@@ -273,12 +281,12 @@ abstract contract Pinning is Script {
         for (uint256 i; i < 6; ++i) {
             p[first + i] = _place(
                 string.concat(modules[i], suffix),
-                abi.encodePacked(vm.getCode(string.concat(modules[i], ".sol:", modules[i])), abi.encode(d))
+                abi.encodePacked(released(n, modules[i]), abi.encode(d))
             );
         }
         p[first + 6] = _place(
             string.concat("AaveV3Leg", suffix),
-            abi.encodePacked(vm.getCode("AaveV3Leg.sol:AaveV3Leg"), abi.encode(d, _modules(p, first)))
+            abi.encodePacked(released(n, "AaveV3Leg"), abi.encode(d, _modules(p, first)))
         );
     }
 

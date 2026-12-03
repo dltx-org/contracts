@@ -137,12 +137,17 @@ export const layoutOf = (name) => {
     if (d.base) e.base = expand(d.base, [...seen, t])
     return e
   }
-  return (raw.storage ?? []).map((v) => ({
-    label: v.label,
-    slot: v.slot,
-    offset: v.offset,
-    ...expand(v.type),
-  }))
+  // forge 1.10 also lists every ERC-7201 namespace a contract reaches, field by field, as entries typed
+  // `erc7201(<id>)::…`: those are not sequential storage, and their slots are checked by the namespace
+  // ids (`namespaceSlots`), so they are dropped here and the pinned layout keeps its meaning
+  return (raw.storage ?? [])
+    .filter((v) => !v.type.startsWith('erc7201('))
+    .map((v) => ({
+      label: v.label,
+      slot: v.slot,
+      offset: v.offset,
+      ...expand(v.type),
+    }))
 }
 
 const pinnedLayoutFile = resolve(here, 'layout/Strategy.json')
@@ -281,6 +286,7 @@ const RELEASE_LOGICS = ['Hub', 'AaveV3Leg', 'HyperliquidLeg']
  */
 const RELEASES = {
   1: '8d5023d1ce67e85e0a1604e95a43c052a0b61484c76c85fdd261753f49072b9b',
+  2: 'c4093d85a813ee9ba86a072848ce0acc3d294e877dd58306fac88735beddfbb7',
 }
 
 /** The sha256 of a release's files, by name, in name order. */
@@ -345,9 +351,13 @@ const pinRelease = (n) => {
  */
 export const checkReleases = (probe = layoutOf('LayoutProbe')) => {
   const failures = []
-  const pinned = existsSync(releasesDir) ? readdirSync(releasesDir).sort() : []
+  const pinned = existsSync(releasesDir) ? readdirSync(releasesDir).sort((a, b) => Number(a) - Number(b)) : []
   for (const n of Object.keys(RELEASES))
     if (!pinned.includes(n)) failures.push(`release ${n} is not pinned in releases/${n}`)
+  // releases 1 to n, none missing: the scripts count them up from 1 and would stop at a gap
+  pinned.forEach((n, i) => {
+    if (n !== String(i + 1)) failures.push(`releases/ is not 1 to ${pinned.length}: ${pinned.join(', ')}`)
+  })
   const slots = namespaceSlots()
   for (const n of pinned) {
     const dir = resolve(releasesDir, n)
@@ -467,9 +477,10 @@ export const checkPins = () => {
 const abiDir = resolve(here, 'abi')
 
 /**
- * Every contract the pins name, once each, in name order: a chain's entry is a contract's name, or a
- * deployment of one for a market, named with the market's suffix (`AaveV3LegEthereum`,
- * `AaveV3LegMarketSpark`). Exits on an entry that names no contract under `src/`.
+ * Every contract the pins name, once each, in name order: a chain's entry, shared or in one of its
+ * `releases`, is a contract's name, or a deployment of one for a market, named with the market's suffix
+ * (`AaveV3LegEthereum`, `AaveV3LegMarketSpark`). Exits on an
+ * entry that names no contract under `src/`.
  */
 export const pinnedContracts = () => {
   const pins = JSON.parse(readFileSync(pinsFile, 'utf8'))
@@ -477,7 +488,9 @@ export const pinnedContracts = () => {
   const names = new Set()
   for (const chain of Object.values(pins)) {
     if (!chain || typeof chain !== 'object' || Array.isArray(chain)) continue
-    for (const entry of Object.keys(chain)) {
+    const { releases = {}, ...shared } = chain
+    const entries = [shared, ...Object.values(releases)].flatMap((pieces) => Object.keys(pieces))
+    for (const entry of entries) {
       const name = source.has(entry) ? entry : entry.replace(/(Ethereum|Spark)$/, '')
       if (!source.has(name)) {
         console.error(`strategy: abi: the pin ${entry} names no contract under src/`)

@@ -72,8 +72,15 @@ contract PinsTest is Test {
         pins = vm.readFile(string.concat(vm.projectRoot(), "/pins/pins.json"));
     }
 
-    function _pinned(uint256 chainId, string memory name, string memory field) internal view returns (string memory) {
-        return string.concat(".", d.chainName(chainId), ".", name, ".", field);
+    /// Piece `i` of release `n`'s pieces on `chainId`, named `name`: its pin's path, the shared three at
+    /// the chain's, the members at `.<CHAIN>.releases.<n>`.
+    function _pinned(uint256 chainId, uint256 n, uint256 i, string memory name, string memory field)
+        internal
+        view
+        returns (string memory)
+    {
+        string memory release = i < d.SHARED() ? "" : string.concat("releases.", vm.toString(n), ".");
+        return string.concat(".", d.chainName(chainId), ".", release, name, ".", field);
     }
 
     function _create(bytes32 salt, bytes memory init) internal returns (address) {
@@ -97,8 +104,33 @@ contract PinsTest is Test {
 
     function test_piecesLandAtThePinnedAddresses() public {
         uint256[3] memory chains = _chains();
+        for (uint256 n = 1; n <= d.releaseCount(); ++n) {
+            _landAtThePins(chains, n);
+        }
+        assertEq(d.saltOf("Hub"), keccak256("dltx.Hub"));
+    }
+
+    /// Every release is complete on every chain: a piece it leaves as it was is at the earlier release's
+    /// address, and pinned there under each.
+    function test_aReleaseReusesWhatItLeavesUnchanged() public {
+        uint256[3] memory chains = _chains();
         for (uint256 k; k < 3; ++k) {
-            Pinning.Piece[] memory p = d.pieces(chains[k]);
+            Pinning.Piece[] memory one = d.pieces(1, chains[k]);
+            for (uint256 n = 2; n <= d.releaseCount(); ++n) {
+                Pinning.Piece[] memory p = d.pieces(n, chains[k]);
+                assertEq(p.length, one.length);
+                for (uint256 i; i < p.length; ++i) {
+                    assertEq(p[i].name, one[i].name);
+                    bool same = keccak256(p[i].init) == keccak256(one[i].init);
+                    assertEq(p[i].deployed == one[i].deployed, same, p[i].name);
+                }
+            }
+        }
+    }
+
+    function _landAtThePins(uint256[3] memory chains, uint256 n) internal {
+        for (uint256 k; k < 3; ++k) {
+            Pinning.Piece[] memory p = d.pieces(n, chains[k]);
             // the kernel, the registry, the builder, the legs' owner module; each AAVE family leg has six
             // modules and itself, the hub four and itself, the Hyperliquid leg three and itself (Ethereum:
             // the hub, AAVE's, Spark's; Arbitrum: the hub, AAVE's; HyperEVM: Hyperliquid's, no hub)
@@ -114,22 +146,21 @@ contract PinsTest is Test {
                     )
                 );
                 assertEq(p[i].deployed, expected, p[i].name);
-                assertEq(p[i].deployed, vm.parseJsonAddress(pins, _pinned(chains[k], p[i].name, "address")), p[i].name);
-                assertEq(p[i].codeHash, vm.parseJsonBytes32(pins, _pinned(chains[k], p[i].name, "codeHash")), p[i].name);
+                assertEq(p[i].deployed, vm.parseJsonAddress(pins, _pinned(chains[k], n, i, p[i].name, "address")), p[i].name);
+                assertEq(p[i].codeHash, vm.parseJsonBytes32(pins, _pinned(chains[k], n, i, p[i].name, "codeHash")), p[i].name);
                 assertTrue(p[i].codeHash != bytes32(0) && p[i].codeHash != keccak256(""), p[i].name);
                 // measured in a state that is thrown away
                 assertEq(p[i].deployed.code.length, 0, p[i].name);
             }
         }
-        assertEq(d.saltOf("Hub"), keccak256("dltx.Hub"));
     }
 
     /// The kernel, the registry and the builder: the same init code, address and code on every chain, the
     /// first three pieces, and the builder pinning that registry, naming no kernel.
     function test_theSharedPiecesAreOneAddressOnEveryChain() public {
-        Pinning.Piece[] memory e = d.pieces(1);
-        Pinning.Piece[] memory a = d.pieces(42161);
-        Pinning.Piece[] memory h = d.pieces(999);
+        Pinning.Piece[] memory e = d.pieces(1, 1);
+        Pinning.Piece[] memory a = d.pieces(1, 42161);
+        Pinning.Piece[] memory h = d.pieces(1, 999);
         string[3] memory names = ["Kernel", "Registry", "Builder"];
         string[3] memory keys = [".KERNEL", ".REGISTRY", ".BUILDER"];
         for (uint256 i; i < 3; ++i) {
@@ -162,7 +193,7 @@ contract PinsTest is Test {
     function test_theHubAndHyperEvmPiecesDeployWithTheirPinnedCode() public {
         uint256[3] memory chains = _chains();
         for (uint256 k; k < 3; ++k) {
-            Pinning.Piece[] memory p = d.pieces(chains[k]);
+            Pinning.Piece[] memory p = d.pieces(1, chains[k]);
             // a logic records the chain it is built on
             vm.chainId(chains[k]);
             // the legs' owner module first: one address on every chain, deployed once here; then the hub
@@ -189,7 +220,7 @@ contract PinsTest is Test {
         uint256[5] memory homes = [uint256(0), 42161, 999, 1, 1]; // 0: Ethereum and Arbitrum
         uint256[3] memory chains = _chains();
         for (uint256 k; k < 3; ++k) {
-            Pinning.Piece[] memory p = d.pieces(chains[k]);
+            Pinning.Piece[] memory p = d.pieces(1, chains[k]);
             for (uint256 t; t < 5; ++t) {
                 bool here = homes[t] == 0 ? chains[k] != 999 : homes[t] == chains[k];
                 if (!here) {
@@ -208,7 +239,7 @@ contract PinsTest is Test {
         vm.expectRevert(bytes("no such member type"));
         d.logicOf(7, 1);
         // no hub piece on HyperEVM, and no hub facts there to build one with
-        Pinning.Piece[] memory h = d.pieces(999);
+        Pinning.Piece[] memory h = d.pieces(1, 999);
         for (uint256 i; i < h.length; ++i) {
             bytes memory n = bytes(h[i].name);
             assertFalse(n.length >= 3 && n[0] == "H" && n[1] == "u" && n[2] == "b", h[i].name);
@@ -382,14 +413,17 @@ contract PinsTest is Test {
         }
     }
 
-    /// A run on `chainId` deploys every piece at its pin, and a second run deploys nothing.
+    /// A run on `chainId` deploys every piece of every release at its pin, and a second run deploys nothing.
     function _runs(uint256 chainId) internal {
         d.run();
-        Pinning.Piece[] memory p = d.pieces(chainId);
-        for (uint256 i; i < p.length; ++i) {
-            assertEq(p[i].deployed.codehash, p[i].codeHash, p[i].name);
-            assertEq(p[i].deployed, vm.parseJsonAddress(pins, _pinned(chainId, p[i].name, "address")), p[i].name);
+        for (uint256 n = 1; n <= d.releaseCount(); ++n) {
+            Pinning.Piece[] memory q = d.pieces(n, chainId);
+            for (uint256 i; i < q.length; ++i) {
+                assertEq(q[i].deployed.codehash, q[i].codeHash, q[i].name);
+                assertEq(q[i].deployed, vm.parseJsonAddress(pins, _pinned(chainId, n, i, q[i].name, "address")), q[i].name);
+            }
         }
+        Pinning.Piece[] memory p = d.pieces(d.releaseCount(), chainId);
         Registry r = Registry(vm.parseJsonAddress(pins, ".REGISTRY"));
         assertEq(r.admin(), d.ADMIN());
         assertEq(Builder(vm.parseJsonAddress(pins, ".BUILDER")).REGISTRY(), address(r));
@@ -431,12 +465,12 @@ contract PinsTest is Test {
     }
 
     function test_theRunRefusesAPieceAwayFromItsPin() public {
-        string memory hub = vm.toString(vm.parseJsonAddress(pins, ".ETHEREUM.Hub.address"));
+        string memory hub = vm.toString(vm.parseJsonAddress(pins, ".ETHEREUM.releases.1.Hub.address"));
         _refuses(vm.replace(pins, hub, OTHER), "Hub is not at its pin");
     }
 
     function test_theRunRefusesAnotherCodeHash() public {
-        string memory h = vm.toString(vm.parseJsonBytes32(pins, ".ETHEREUM.HubFee.codeHash"));
+        string memory h = vm.toString(vm.parseJsonBytes32(pins, ".ETHEREUM.releases.1.HubFee.codeHash"));
         _refuses(vm.replace(pins, h, vm.toString(keccak256("other"))), "HubFee's code is not its pin");
     }
 

@@ -67,9 +67,10 @@ contract HyperliquidLeg is MemberBase, HyperliquidLegState {
         ) return ROUTE;
         if (
             s == IHyperliquidLegUnwind.unwindBandBp.selector || s == IHyperliquidLegUnwind.unwindStep.selector
-                || s == IHyperliquidLegUnwind.sendHome.selector || s == IHyperliquidLegUnwind.owed.selector
-                || s == IHyperliquidLegUnwind.status.selector || s == IHyperliquidLegUnwind.holdings.selector
-                || s == IHyperliquidLegUnwind.report.selector || s == IHyperliquidLegUnwind.runAdmissible.selector
+                || s == IHyperliquidLegUnwind.unwindStepAtMost.selector || s == IHyperliquidLegUnwind.sendHome.selector
+                || s == IHyperliquidLegUnwind.owed.selector || s == IHyperliquidLegUnwind.status.selector
+                || s == IHyperliquidLegUnwind.holdings.selector || s == IHyperliquidLegUnwind.report.selector
+                || s == IHyperliquidLegUnwind.runAdmissible.selector
         ) return UNWIND;
         if (
             s == HyperliquidLegMargin.toMargin.selector || s == HyperliquidLegMargin.fromMargin.selector
@@ -122,7 +123,8 @@ contract HyperliquidLeg is MemberBase, HyperliquidLegState {
         )
     {
         HyperliquidStore.HyperliquidLayout storage s = HyperliquidStore.get();
-        return (s.orderBoundBp, s.fastFeeCapBp, s.feeBudgetBp, s.side, s.maxLeverageX100, s.growBoundBp, s.reduceBoundBp);
+        return
+            (s.orderBoundBp, s.fastFeeCapBp, s.feeBudgetBp, s.side, s.maxLeverageX100, s.growBoundBp, s.reduceBoundBp);
     }
 
     /// The short's part: its perp, its id in a report, its size decimals, and the profile's entry id.

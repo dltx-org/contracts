@@ -172,16 +172,17 @@ One build target (`paris`, `foundry.toml`): the same bytes on Ethereum, Arbitrum
   at deployment. `test/Pins.t.sol` holds them equal to the fork suite's (`script/Chains.sol`).
 - `layout/Strategy.json`, `layout/Slots.json`: the first release's storage namespaces (the kernel's and
   every member's) and their slots, frozen by their hashes in `test.mjs`.
-- `releases/<n>/`: release `n` of every member type, for the compatibility floor: each logic's and
-  module's creation code (`<Contract>.hex`; its immutables come from the constructor's arguments, so a
+- `releases/<n>/`: release `n` of every member type, for the compatibility floor and the deployments:
+  each logic's and module's creation code (`<Contract>.hex`; its immutables come from the constructor's arguments, so a
   replay deploys it with its own world's), the list (`manifest.json`) and the namespaces' layout and slots
   then (`layout.json`, `slots.json`). Written once by `node test.mjs --pin-release <n>`, frozen by its hash
   in `test.mjs`, which also holds each release's layout a prefix of today's. `test/compat/` replays
   release 1: a strategy made on it upgrades to the current build in every member order, with messages and
   mints in flight across releases, and each drill is shown failing against a mutated release.
 - `pins/pins.json`: the admin key, the proxy's init-code hash, the launch profiles' ids, the kernel, the
-  registry and the builder (`KERNEL`, `REGISTRY`, `BUILDER`), and every piece's address and code hash on
-  each chain.
+  registry and the builder (`KERNEL`, `REGISTRY`, `BUILDER`), and on each chain the kernel's, the
+  registry's and the builder's address and code hash, then every release's pieces, complete, under
+  `releases.<n>` (a piece a release keeps is pinned at the address an earlier release placed it).
 - `abi/<Name>.json`: the built ABI of every pinned contract and module (the `abi` array of its build,
   in a fixed order, nothing else), what off-chain encoders and decoders are held to on any machine without a
   build. Written by `node test.mjs --pin-abi`; a drift fails `node test.mjs`.
@@ -199,7 +200,12 @@ One build target (`paris`, `foundry.toml`): the same bytes on Ethereum, Arbitrum
 
 ## Pinning and deploying
 
-Every piece is CREATE2 through the deterministic deployer with salt `keccak256("dltx.<name>")`:
+Every piece is CREATE2 through the deterministic deployer with salt `keccak256("dltx.<name>")`. The
+kernel, the registry and the builder come from this build; every member logic and module from a release
+(`releases/<n>/<Contract>.hex`), so a deployed release stays deployable and checkable as it was deployed
+whatever the sources become. A piece keeps its name, and so its salt, in every release: a piece a release
+leaves unchanged byte for byte lands at the address it already has, and a changed one (or a logic naming
+a changed module) at a new one. Each release:
 on every chain the kernel, the registry (`ADMIN`) and the builder (the registry, the kernel), the legs'
 owner module, on Ethereum and Arbitrum the hub after its modules (built with the chain's USDC and its L2
 sequencer feed, Arbitrum's only; none on HyperEVM); then each chain's leg logics, each after its modules (Ethereum: the AAVE leg and Spark's;
@@ -207,7 +213,7 @@ Arbitrum: the AAVE leg; HyperEVM: the Hyperliquid leg). No piece names another c
 logic records the chain id it is built on, and the AAVE logics carry what their pools answer: the pins
 measure each on its chain's id, against `script/Answers.sol`, and the deployment checks the real code
 hash against the pin. `node test.mjs --pin` writes `pins/pins.json`; without the flag every pin is
-recomputed and compared. Run it only before the first deployment.
+recomputed and compared. A deployed release's pins never change: only a new release adds pins.
 
 ```bash
 # from this folder, after the pins are final
@@ -217,26 +223,32 @@ forge script script/Deploy.s.sol --rpc-url <chain> --broadcast --verify --accoun
 Deploy with `--account` (an encrypted keystore) or `--ledger`, never a private key on the command line, on
 Ethereum, Arbitrum and HyperEVM. The repay-with-collateral receivers the AAVE deployments name
 (`Pinning.receiverOf`) are deployed first by their own project (`../repay-with-collateral`); the
-script refuses without them. Each piece is skipped when already there, and the script refuses unless every
-address and code hash equals `pins/pins.json` (`REHEARSAL=1` skips the comparison in a test, a dry run or a
-local anvil node only). Afterwards, from the admin (a Safe) on each registry: list each launch kind, each
-launch profile and each kind member's release on every chain the kind touches, set each group's execution
-key and the fee address.
+script refuses without them. The script deploys every release in order, each piece skipped when already
+there, so a new release is deployed by running it again: only its changed pieces are sent. It refuses
+unless every address and code hash equals `pins/pins.json` (`REHEARSAL=1` skips the comparison in a test,
+a dry run or a local anvil node only). The Hyperliquid leg is over a small HyperEVM block's 3,000,000 gas:
+deploy on HyperEVM from a big-block sender (`--disable-block-gas-limit`). Afterwards, from the admin (a
+Safe) on each registry: list each launch kind, each launch profile and each kind member's releases on
+every chain the kind touches, set each group's execution key and the fee address.
 
-## Listing the launch entries
+## Listing the entries
 
-The registry starts empty. `script/Listing.sol` computes each chain's launch entries from the pinned data
-alone: the three launch kinds (the hub on Ethereum, an AAVE V3 family long, the Hyperliquid short), the
-profile files and each member logic's release 1 as `pins/pins.json` pins it. On each chain a kind has a
-member on, its `KIND` entry and its long's profiles are listed, and each member living there gets its
-release on its line. The admin is a Safe, so the listing script never sends anything:
+The registry starts empty. `script/Listing.sol` computes each chain's entries from the pinned data alone:
+the three launch kinds (the hub on Ethereum, an AAVE V3 family long, the Hyperliquid short), the profile
+files and each member logic's releases as `pins/pins.json` pins them. On each chain a kind has a member
+on, its `KIND` entry and its long's profiles are listed, and each member living there gets its releases on
+its line: release 1, then each later release that changes its logic, numbered with the release's number. The admin is a Safe, so the listing script never sends anything:
 
 ```bash
 forge script script/List.s.sol --fork-url <chain>     # SAFE=<address> to require that admin
 ```
 
 Against a fork holding the deployment, it lists every missing entry as the impersonated admin, checks the
-registry's state (every entry open with its data, each release its line's newest) and writes Safe
+registry's state (every entry open with its data, a release the line's later pinned release replaces
+allowed to stay retired, and each line's newest exactly its last pinned release, deployed with its code
+hash; it lists a release only onto the release pinned before it on its line, that one the line's newest
+or retired with the line holding none) and writes
+Safe
 Transaction Builder batch files, `listing/<CHAIN>-<n>.json`, each under `BATCH_GAS` (2,000,000 by default on
 HyperEVM, 10,000,000 elsewhere). The admin loads each file in its Safe's Transaction Builder, checks it and
 signs it. Run against the live chain afterwards, it finds nothing to list, passes its checks and writes no
@@ -246,6 +258,19 @@ Before broadcasting on any chain, dry-run all three chains' deployments (the sam
 `--broadcast`, against each chain's RPC). If one chain's dry run fails, nothing is sent on any chain until
 it is fixed and re-pinned.
 
+## A later release
+
+A release is `releases/<n>/`, written once by `node test.mjs --pin-release <n>` and frozen by its hash in
+`test.mjs`, then pinned by `node test.mjs --pin`. It is deployed by `script/Deploy.s.sol` and listed by
+`script/List.s.sol`, the same commands as above: each places and lists only what is missing. A release's
+number is the one its changed logics are listed under; a strategy created afterwards starts on it, and a
+strategy already running moves to it only when its owner upgrades the member.
+
+Release 2 changes the Hyperliquid leg alone: its unwind module adds `unwindStepAtMost(maxSteps)`, the
+unwind step with its close capped at a size the caller names, and the leg names that module beside
+release 1's route, margin and owner modules, at their release-1 addresses. On Ethereum and Arbitrum it
+changes nothing: no piece is sent and nothing is listed there.
+
 ## Running the tests
 
 ```bash
@@ -253,7 +278,7 @@ node test.mjs                 # sizes (20,480 B per shipped contract), layout, p
 node test.mjs --pin           # rewrite pins/pins.json
 node test.mjs --pin-abi       # rewrite abi/<Name>.json from this build (after any change to a contract's ABI)
 node test.mjs --pin-layout    # rewrite the first release's layout (before the first deployment only)
-node test.mjs --pin-release 1 # write releases/1 from this build (once per release; never re-pinned)
+node test.mjs --pin-release 2 # write releases/<n> from this build (once per release; never re-pinned)
 node test.mjs --snapshot      # rewrite the gas snapshot from the forks (Ethereum and Arbitrum urls)
 ```
 

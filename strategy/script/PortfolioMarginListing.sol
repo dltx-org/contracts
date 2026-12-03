@@ -64,7 +64,7 @@ abstract contract PortfolioMarginListing is Listing {
     /// Member type `t`'s release 1 on `chainId` for the portfolio-margin kind, as its `VERSION` entry's
     /// data: the hub's release is the launch hub's, the leg's is `.HYPEREVM.HyperliquidPortfolioMarginLeg` of the pins.
     function portfolioMarginReleaseData(uint8 t, uint256 chainId) public view returns (bytes memory) {
-        if (t == MemberTypes.HUB) return releaseData(t, chainId);
+        if (t == MemberTypes.HUB) return releaseData(RELEASE, t, chainId);
         require(t == MemberTypes.HYPERLIQUID_PORTFOLIO_MARGIN && chainId == HYPEREVM, "no such portfolio-margin member");
         string memory key = string.concat(".", chainName(chainId), ".", logicOf(t, chainId));
         string memory pins = _pins();

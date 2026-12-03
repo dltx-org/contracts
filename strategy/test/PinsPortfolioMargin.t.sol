@@ -119,7 +119,7 @@ contract PinsPortfolioMarginTest is Test {
     }
 
     function _owner() internal returns (Pinning.Piece memory) {
-        Pinning.Piece[] memory first = l.pieces(999);
+        Pinning.Piece[] memory first = l.pieces(1, 999);
         return first[3];
     }
 
@@ -140,7 +140,7 @@ contract PinsPortfolioMarginTest is Test {
     /// The first release is as it was: its HyperEVM pieces are the same eight, none of them the leg's, its
     /// pins hold no portfolio-margin piece, and its profiles are the six files of the top directory.
     function test_theFirstReleaseIsUntouched() public {
-        Pinning.Piece[] memory p = l.pieces(999);
+        Pinning.Piece[] memory p = l.pieces(1, 999);
         assertEq(p.length, 8);
         for (uint256 i; i < p.length; ++i) {
             bytes memory n = bytes(p[i].name);
@@ -289,11 +289,11 @@ contract PinsPortfolioMarginTest is Test {
             vm.toString(vm.parseJsonBytes32(pins, ".ARBITRUM.Registry.codeHash")),
             '"},"Builder":{"codeHash":"',
             vm.toString(vm.parseJsonBytes32(pins, ".ARBITRUM.Builder.codeHash")),
-            '"},"Hub":{"address":"',
-            vm.toString(vm.parseJsonAddress(pins, ".ARBITRUM.Hub.address")),
+            '"},"releases":{"1":{"Hub":{"address":"',
+            vm.toString(vm.parseJsonAddress(pins, ".ARBITRUM.releases.1.Hub.address")),
             '","codeHash":"',
-            vm.toString(vm.parseJsonBytes32(pins, ".ARBITRUM.Hub.codeHash")),
-            '"}}'
+            vm.toString(vm.parseJsonBytes32(pins, ".ARBITRUM.releases.1.Hub.codeHash")),
+            '"}}}}'
         );
         l.setPins(
             string.concat(
@@ -349,8 +349,8 @@ contract PinsPortfolioMarginTest is Test {
         (uint32 n, address logic, bytes32 hash) =
             abi.decode(l.portfolioMarginReleaseData(MemberTypes.HUB, 42161), (uint32, address, bytes32));
         assertEq(n, 1);
-        assertEq(logic, vm.parseJsonAddress(pins, ".ARBITRUM.Hub.address"));
-        assertEq(hash, vm.parseJsonBytes32(pins, ".ARBITRUM.Hub.codeHash"));
+        assertEq(logic, vm.parseJsonAddress(pins, ".ARBITRUM.releases.1.Hub.address"));
+        assertEq(hash, vm.parseJsonBytes32(pins, ".ARBITRUM.releases.1.Hub.codeHash"));
         Pinning.Piece[] memory p = l.portfolioMarginPieces(999);
         (n, logic, hash) = abi.decode(l.portfolioMarginReleaseData(MemberTypes.HYPERLIQUID_PORTFOLIO_MARGIN, 999), (uint32, address, bytes32));
         assertEq(n, 1);
@@ -367,6 +367,17 @@ contract PinsPortfolioMarginTest is Test {
         bare.portfolioMarginEntriesOn(999);
     }
 
+    /// The logics the portfolio-margin kind lists on `chainId`, deployed (the listing refuses a release
+    /// whose logic is missing): on Arbitrum the hub after the owner module and its own four, on HyperEVM
+    /// the leg after the owner module and its own three.
+    function _deployListed(uint256 chainId) internal {
+        Pinning.Piece[] memory p = chainId == 999 ? l.portfolioMarginPieces(999) : l.pieces(1, chainId);
+        _place("LegOwner", _owner().init);
+        for (uint256 i = chainId == 999 ? 0 : 4; i < (chainId == 999 ? p.length : 9); ++i) {
+            assertEq(_place(p[i].name, p[i].init), p[i].deployed, p[i].name);
+        }
+    }
+
     /// The listing's dry run on Arbitrum and HyperEVM lists the three entries, the registry then holds each
     /// open, each release its line's newest, and a second run lists nothing.
     function test_theDryRunListsTheEntries() public {
@@ -376,6 +387,7 @@ contract PinsPortfolioMarginTest is Test {
         for (uint256 c; c < 2; ++c) {
             uint256 snap = vm.snapshotState();
             vm.chainId(chains[c]);
+            _deployListed(chains[c]);
             // the launch listing ran first: kernel release 1 is on the kernel line
             address admin = r.admin();
             uint8 version = r.VERSION();

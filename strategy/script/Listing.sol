@@ -6,10 +6,11 @@ import {KernelLine} from "../src/lib/KernelLine.sol";
 import {KindMember, MemberTypes, Profile, Profiles} from "../src/Types.sol";
 
 /*
- * The launch entries every chain's registry holds, computed from the pinned data alone: kernel release 1
- * (the pinned kernel on the kernel line, `KernelLine`, listed first on every chain), the launch kinds
- * below, the launch profiles (`profiles/*.json`, each id one of `pins/pins.json`'s `PROFILES`) and each
- * member logic's release 1 as `pins/pins.json` pins it.
+ * The entries every chain's registry holds, computed from the pinned data alone: kernel release 1 (the
+ * pinned kernel on the kernel line, `KernelLine`, listed first on every chain), the launch kinds below,
+ * the launch profiles (`profiles/*.json`, each id one of `pins/pins.json`'s `PROFILES`) and each member
+ * logic's releases as `pins/pins.json` pins them (`.<CHAIN>.releases.<n>`): release 1 of every logic,
+ * then release `n` of each logic release `n` changes, numbered `n`.
  *
  * The three launch kinds, each an AAVE V3 family long, the hub on the long's chain beside it, and the
  * Hyperliquid short on HyperEVM: AAVE V3 on Arbitrum (the hub on Arbitrum), AAVE V3 on Ethereum and Spark
@@ -18,12 +19,12 @@ import {KindMember, MemberTypes, Profile, Profiles} from "../src/Types.sol";
  *
  * On each chain a kind has a member on, the registry holds the kind's `KIND` entry and every launch
  * profile of the kind's long (the builder reads both on every chain it creates a member on), and the
- * `VERSION` entry of each member that lives on that chain, release 1 on the member's line
- * (`keccak256(abi.encode(kind, index))`), so that release is its line's newest.
+ * `VERSION` entries of each member that lives on that chain, on the member's line
+ * (`keccak256(abi.encode(kind, index))`), in release order, so its last release is its line's newest.
  *
- *   Ethereum   1 kernel, 2 kinds, 4 profiles, 4 releases (the two Ethereum hubs, the two Ethereum longs)
- *   Arbitrum   1 kernel, 1 kind, 2 profiles, 2 releases (the Arbitrum hub, the Arbitrum long)
- *   HyperEVM   1 kernel, 3 kinds, 6 profiles, 3 releases (the three shorts)
+ *   Ethereum   1 kernel, 2 kinds, 4 profiles, 4 releases (release 1 of the two Ethereum hubs and longs)
+ *   Arbitrum   1 kernel, 1 kind, 2 profiles, 2 releases (release 1 of the Arbitrum hub and long)
+ *   HyperEVM   1 kernel, 3 kinds, 6 profiles, 6 releases (releases 1 and 2 of the three shorts)
  */
 abstract contract Listing is Pinning {
     uint8 public constant KIND = 1;
@@ -77,16 +78,38 @@ abstract contract Listing is Pinning {
         return keccak256(abi.encode(kind, index));
     }
 
-    /// Member type `t`'s release 1 on chain `chainId`, as its `VERSION` entry's data: the number, the
-    /// logic and its code hash, read from `pins/pins.json`.
-    function releaseData(uint8 t, uint256 chainId) public view returns (bytes memory) {
-        string memory path = string.concat(".", chainName(chainId), ".", logicOf(t, chainId));
+    /// Member type `t`'s release `n` on chain `chainId`, as its `VERSION` entry's data: the number, the
+    /// logic and its code hash, read from `pins/pins.json` (`.<CHAIN>.releases.<n>.<logic>`).
+    function releaseData(uint32 n, uint8 t, uint256 chainId) public view returns (bytes memory) {
+        string memory path =
+            string.concat(".", chainName(chainId), ".releases.", vm.toString(n), ".", logicOf(t, chainId));
         string memory pins = _pins();
         return abi.encode(
-            RELEASE,
+            n,
             vm.parseJsonAddress(pins, string.concat(path, ".address")),
             vm.parseJsonBytes32(pins, string.concat(path, ".codeHash"))
         );
+    }
+
+    /// How many releases `pins/pins.json` pins on chain `chainId`: `.<CHAIN>.releases`, numbered 1 up.
+    function pinnedReleases(uint256 chainId) public view virtual returns (uint32 n) {
+        string memory releases = string.concat(".", chainName(chainId), ".releases");
+        string memory pins = _pins();
+        n = uint32(vm.parseJsonKeys(pins, releases).length);
+        require(n >= 1, "no release pinned on this chain");
+        for (uint32 i = 1; i <= n; ++i) {
+            require(vm.keyExistsJson(pins, string.concat(releases, ".", vm.toString(i))), "the pinned releases are not 1 to n");
+        }
+    }
+
+    /// Whether release `n` (above 1) changes member type `t`'s logic on chain `chainId`: its logic is not
+    /// at release `n - 1`'s address (a logic naming a changed module is a changed logic).
+    function changes(uint32 n, uint8 t, uint256 chainId) public view returns (bool) {
+        return _logic(releaseData(n, t, chainId)) != _logic(releaseData(n - 1, t, chainId));
+    }
+
+    function _logic(bytes memory data) internal pure returns (address logic) {
+        (, logic,) = abi.decode(data, (uint32, address, bytes32));
     }
 
     /// Kernel release 1 on chain `chainId`, as its `VERSION` entry's data on the kernel line: the number,
@@ -118,13 +141,14 @@ abstract contract Listing is Pinning {
         }
     }
 
-    /// Every entry chain `chainId`'s registry holds at launch, in listing order: kernel release 1, the
-    /// kinds, then the profiles, then the releases.
+    /// Every entry chain `chainId`'s registry holds, in listing order: kernel release 1, the kinds, then
+    /// the profiles, then the releases, release 1 of every logic first, then each later release's.
     function entriesOn(uint256 chainId) public view virtual returns (Entry[] memory out) {
         chainName(chainId);
         (Profile[] memory profiles, bytes32[] memory ids) = launchProfiles();
         uint8[3] memory longs = launchLongs();
-        Entry[] memory e = new Entry[](1 + 3 + profiles.length + 9);
+        uint32 releases = pinnedReleases(chainId);
+        Entry[] memory e = new Entry[](1 + 3 + profiles.length + 9 * uint256(releases));
         uint256 n;
         e[n++] = Entry(VERSION, KernelLine.LINE, kernelData(chainId), kernelId(chainId), "kernel release 1");
         for (uint256 k; k < 3; ++k) {
@@ -148,20 +172,30 @@ abstract contract Listing is Pinning {
                 );
             }
         }
-        for (uint256 k; k < 3; ++k) {
-            KindMember[] memory km = launchKind(longs[k]);
-            bytes32 kind = kindId(km);
-            for (uint256 j; j < km.length; ++j) {
-                if (km[j].chainId != chainId) continue;
-                bytes32 line = lineOf(kind, j);
-                bytes memory data = releaseData(km[j].memberType, chainId);
-                e[n++] = Entry(
-                    VERSION,
-                    line,
-                    data,
-                    keccak256(abi.encode(VERSION, line, data)),
-                    string.concat("release 1 of ", _typeName(km[j].memberType), " in kind ", _typeName(longs[k]))
-                );
+        for (uint32 r = 1; r <= releases; ++r) {
+            for (uint256 k; k < 3; ++k) {
+                KindMember[] memory km = launchKind(longs[k]);
+                bytes32 kind = kindId(km);
+                for (uint256 j; j < km.length; ++j) {
+                    if (km[j].chainId != chainId) continue;
+                    if (r > 1 && !changes(r, km[j].memberType, chainId)) continue;
+                    bytes32 line = lineOf(kind, j);
+                    bytes memory data = releaseData(r, km[j].memberType, chainId);
+                    e[n++] = Entry(
+                        VERSION,
+                        line,
+                        data,
+                        keccak256(abi.encode(VERSION, line, data)),
+                        string.concat(
+                            "release ",
+                            vm.toString(r),
+                            " of ",
+                            _typeName(km[j].memberType),
+                            " in kind ",
+                            _typeName(longs[k])
+                        )
+                    );
+                }
             }
         }
         out = new Entry[](n);

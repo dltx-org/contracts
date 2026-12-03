@@ -14,13 +14,17 @@ import {Assets, Holding, MAX_MEMBERS, MemberTypes} from "./Types.sol";
  * the leg's readings for its hub (`owed`, `status`, `holdings`) and its report.
  *
  * THE UNWIND closes the short on HyperCore and brings the USDC home. While the leg is unwinding or
- * revoked anyone drives it, `unwindStep` at a time, by fixed rules that give no caller a choice of size,
- * price or destination. Each step reads the account through the precompiles and sends what that state
+ * revoked anyone drives it, `unwindStep` at a time, by fixed rules that give no caller a choice of
+ * price or destination; `unwindStepAtMost` is the same step with its close capped at a size the caller
+ * names, so that the short can be closed in pieces that follow the long. Each step reads the account through the precompiles and sends what that state
  * still calls for, each action such that sending it twice, late or out of order is refused by HyperCore
  * or bounded; pacing (20 blocks per kind) saves gas and proves nothing:
  * - while the strategy's perp holds a position: one reduce-only IOC for the whole position, from the
  *   stricter of the perp's oracle and mark, at the close's band (below); a perp that can't be priced now
- *   is not closed, and holds the leg unsettled. Nothing else moves while DEX 0 shows notional;
+ *   is not closed, and holds the leg unsettled. A capped close sends at most the caller's size, paced by a
+ *   kind of its own so that it never delays the whole close, and sends nothing (taking no pace) when it
+ *   is worth under Hyperliquid's $10 minimum and is not the whole position. Nothing else moves while DEX 0
+ *   shows notional;
  * - once flat: DEX 0's withdrawable margin to spot; HYPE for HyperCore's transfer fee when spot holds
  *   less than the fee's reserve, at most three purchases each step of the spot band; spot USDC to this
  *   contract on HyperEVM, all of it but, when the last send may have been dropped for the account's first
@@ -68,6 +72,11 @@ contract HyperliquidLegUnwind is HyperliquidLegState {
     uint8 internal constant STALE_OFFERS = 3;
     uint256 internal constant STALE_AFTER = 24 hours;
 
+    /// The pacing kind of a capped close, apart from the whole close's (`K_CLOSE`)
+    uint8 internal constant K_CLOSE_AT_MOST = 8;
+    /// Hyperliquid's minimum order value, USD × 1e6 (the unit of steps × price)
+    uint256 internal constant CLOSE_MIN_USD = 10e6;
+
     constructor(address usdc) MemberState(usdc, MemberTypes.HYPERCORE) HyperliquidLegState(usdc) {}
 
     // ── the band ─────────────────────────────────────────────────────────────────────────────────────
@@ -92,11 +101,21 @@ contract HyperliquidLegUnwind is HyperliquidLegState {
     /// One step of the unwind. Counted only when it sent HyperCore an action, so a step with nothing to
     /// do voids no reading; the move home is a move between members, never counted.
     function unwindStep() external delegated nonReentrant {
+        _step(type(uint64).max, K_CLOSE);
+    }
+
+    /// The same step, its close capped at `maxSteps` whole size steps of the perp (10^-szDecimals, the
+    /// unit of a position, not of an order's size). A cap can only make a close smaller.
+    function unwindStepAtMost(uint64 maxSteps) external delegated nonReentrant {
+        _step(maxSteps, K_CLOSE_AT_MOST);
+    }
+
+    function _step(uint64 maxSteps, uint8 kind) internal {
         if (!_permissionless()) revert NotAllowed();
         _syncUnwind();
         HyperliquidStore.HyperliquidLayout storage s = HyperliquidStore.get();
         _timeUntimedMove(s);
-        (bool flat, bool acted) = _close(s);
+        (bool flat, bool acted) = _close(s, maxSteps, kind);
         // once the leg exited locally, its money is the local exit's: the unwind moves none of it
         if (flat && !TransferStore.get().localExited && _moves(s)) acted = true;
         if (acted) ++TransferStore.get().opCount;
@@ -134,8 +153,11 @@ contract HyperliquidLegUnwind is HyperliquidLegState {
 
     /// The perp's close: whether DEX 0 is flat (its summary read, no notional, and no position on the
     /// perp, or the perp's position unreadable: DEX 0's notional holds every position the leg trades), and
-    /// whether an order went.
-    function _close(HyperliquidStore.HyperliquidLayout storage s) internal returns (bool flat, bool acted) {
+    /// whether an order went. At most `maxSteps` size steps, paced by `kind`.
+    function _close(HyperliquidStore.HyperliquidLayout storage s, uint64 maxSteps, uint8 kind)
+        internal
+        returns (bool flat, bool acted)
+    {
         uint32 p = s.perp;
         (bool ok, HyperCore.Position memory pos) = HyperCore.tryPosition(address(this), p);
         (bool okm, HyperCore.MarginSummary memory m) = HyperCore.marginSummary(0, address(this));
@@ -146,14 +168,22 @@ contract HyperliquidLegUnwind is HyperliquidLegState {
         uint16 band = _band(maxLev);
         uint64 o = HyperCore.tryPx(HyperCore.PX_ORACLE, p);
         uint64 mk = HyperCore.tryPx(HyperCore.PX_MARK, p);
-        if (band == 0 || o == 0 || mk == 0 || !_due(K_CLOSE, p)) return (false, false);
-        uint64 limit = RouteMath.limitFor(o, mk, band, isBuy, szd);
-        // whole size steps, at most `_closeMaxUsd` at the oracle (USD × 1e6 is steps × price): the steps
-        // that follow, each reading the position again, send the rest
-        uint64 st = uint64(isBuy ? -pos.szi : pos.szi);
+        if (band == 0 || o == 0 || mk == 0) return (false, false);
+        // whole size steps, at most `_closeMaxUsd` at the oracle (USD × 1e6 is steps × price) and at most
+        // the caller's cap: the steps that follow, each reading the position again, send the rest
+        uint64 held = uint64(isBuy ? -pos.szi : pos.szi);
+        uint64 st = held;
         uint256 most = _closeMaxUsd(maxLev) / o;
         if (st > most && most > 0) st = uint64(most);
+        if (st > maxSteps) st = maxSteps;
+        uint64 limit = RouteMath.limitFor(o, mk, band, isBuy, szd);
         uint64 sz = st * uint64(10 ** (8 - szd));
+        // a part of the position under the minimum would be refused: nothing sent, no pace taken. Valued
+        // at the oracle and at the order's own limit (size 1e-8 × limit 1e8 is USD × 1e16), the lower
+        if (st < held && (uint256(st) * o < CLOSE_MIN_USD || uint256(sz) * limit < CLOSE_MIN_USD * 1e10)) {
+            return (false, false);
+        }
+        if (!_due(kind, p)) return (false, false);
         _orderIoc(p, isBuy, limit, sz, true, 0);
         if (s.closeFrom == 0) s.closeFrom = uint40(block.timestamp);
         emit UnwindClose(sz, limit, band);
@@ -339,10 +369,10 @@ contract HyperliquidLegUnwind is HyperliquidLegState {
                 HyperliquidStore.Offer storage o = s.offers[i];
                 if (
                     uint256(avail / STEP_WEI) * HyperCore.boundedPx(px, band, false, 6) / 100 < SALE_MIN_USDC
-                        || (
-                            current && o.count >= STALE_OFFERS && uint256(o.lastAt) >= uint256(o.firstAt) + STALE_AFTER
-                                && offered >= o.firstBalance
-                        )
+                        || (current
+                            && o.count >= STALE_OFFERS
+                            && uint256(o.lastAt) >= uint256(o.firstAt) + STALE_AFTER
+                            && offered >= o.firstBalance)
                 ) {
                     quarantined = true;
                 } else {

@@ -11,6 +11,8 @@ interface IHyperliquidLegUnwind {
 
     function unwindStep() external;
 
+    function unwindStepAtMost(uint64 maxSteps) external;
+
     function sendHome() external;
 
     function owed() external view returns (uint256);

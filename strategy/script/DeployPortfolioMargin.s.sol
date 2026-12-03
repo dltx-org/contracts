@@ -26,7 +26,7 @@ contract DeployPortfolioMargin is Deploy {
         require(DEPLOYER.codehash == DEPLOYER_CODEHASH, "no canonical deterministic deployer on this chain");
 
         // the legs' owner module is the first release's: it must already be there, as built
-        address owner = _at(saltOf("LegOwner"), vm.getCode("LegOwner.sol:LegOwner"));
+        address owner = _at(saltOf("LegOwner"), released(1, "LegOwner"));
         require(owner.code.length != 0, "deploy the first release's legs' owner module first");
 
         Piece[] memory p = portfolioMarginPieces(chainId);

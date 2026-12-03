@@ -152,17 +152,11 @@ abstract contract ForkWorld is ForkDeployment {
         core.setL1Block(l1);
     }
 
-    /// The node's own answer of precompile `px` to `input`, at the fork's block.
+    /// The node's own answer of precompile `px` to `input`: HyperCore's state now, whatever block a call
+    /// names, so it is asked at `latest` (a provider may refuse a precompile at a past block).
     function _nodeCall(uint160 px, bytes memory input) internal returns (bytes memory) {
-        string memory params = string.concat(
-            '[{"to":"',
-            vm.toString(address(px)),
-            '","data":"',
-            vm.toString(input),
-            '"},"',
-            _quantity(block.number),
-            '"]'
-        );
+        string memory params =
+            string.concat('[{"to":"', vm.toString(address(px)), '","data":"', vm.toString(input), '"},"latest"]');
         return vm.rpc("eth_call", params);
     }
 
@@ -172,23 +166,6 @@ abstract contract ForkWorld is ForkDeployment {
 
     function _u64Call(uint160 px, bytes memory input) internal returns (uint64) {
         return abi.decode(_nodeCall(px, input), (uint64));
-    }
-
-    /// `n` as a JSON-RPC quantity: 0x-prefixed hex, no leading zeros.
-    function _quantity(uint256 n) internal pure returns (string memory) {
-        if (n == 0) return "0x0";
-        bytes memory digits = "0123456789abcdef";
-        uint256 len;
-        for (uint256 x = n; x != 0; x >>= 4) {
-            ++len;
-        }
-        bytes memory s = new bytes(len + 2);
-        s[0] = "0";
-        s[1] = "x";
-        for (uint256 i; i < len; ++i) {
-            s[len + 1 - i] = digits[(n >> (4 * i)) & 0xf];
-        }
-        return string(s);
     }
 
     // ── configurations ───────────────────────────────────────────────────────────────────────────────
